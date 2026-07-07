@@ -1,0 +1,721 @@
+// ---------- Übungsdaten ----------
+// level: 1 = Anfänger, 2 = Fortgeschritten, 3 = Profi
+const LEVELS = {
+  1: { label: "Anfänger", cls: "lvl-1" },
+  2: { label: "Fortgeschritten", cls: "lvl-2" },
+  3: { label: "Profi", cls: "lvl-3" }
+};
+
+const CATEGORIES = {
+  stickhandling: {
+    label: "Stickhandling",
+    emoji: "🥅",
+    subtitle: "Puckkontrolle, Führung und Handling verbessern",
+    exercises: [
+      { id: "sh1", title: "Acht-Führen (Figure 8)", dose: "2 x 2 Min", secs: 120, level: 1, desc: "Puck in einer liegenden Acht um beide Füsse führen. Blick nach vorne, nicht auf den Puck schauen." },
+      { id: "sh2", title: "Vorhand-Rückhand-Wechsel", dose: "3 x 1 Min", secs: 60, level: 1, desc: "Puck so schnell wie möglich von Vorhand auf Rückhand wechseln, dabei die Handgelenke locker lassen." },
+      { id: "sh3", title: "Toe Drag", dose: "3 x 10 pro Seite", secs: 90, level: 2, desc: "Puck mit der Schaufelspitze einziehen (Toe Drag) und sofort in die Gegenrichtung beschleunigen." },
+      { id: "sh4", title: "Slalom durch Hindernisse", dose: "5 Durchgänge", secs: 120, level: 1, desc: "Flaschen oder Hütchen aufstellen und den Puck im Slalom eng an den Hindernissen vorbeiführen." },
+      { id: "sh5", title: "Ein-Hand-Stickhandling", dose: "2 x 1 Min pro Hand", secs: 60, level: 2, desc: "Nur mit einer Hand am Stock den Puck kontrollieren – trainiert Kraft und Gefühl in Handgelenk und Unterarm." },
+      { id: "sh6", title: "Kopf-hoch-Dribbling", dose: "3 x 1 Min", secs: 60, level: 2, desc: "Puck führen ohne nach unten zu schauen – Blick auf ein Ziel oder eine Person richten, wie im Spiel." },
+      { id: "sh7", title: "Puck-Jonglieren auf der Schaufel", dose: "3 x 30 Sek", secs: 30, level: 3, desc: "Puck oder Ball auf der Schaufel hochhalten und jonglieren – ultimatives Gefühl für den Stock." },
+      { id: "sh8", title: "Around the World", dose: "3 x 10", secs: 60, level: 3, desc: "Puck einmal komplett um den eigenen Körper führen, vorne mit Toe Drag einziehen, hinten blind übernehmen." },
+      { id: "sh9", title: "Puck an der blauen Linie halten", dose: "3 x 45 Sek", secs: 45, level: 2, desc: "Seitlich der Linie entlang bewegen und den Puck kontrollieren, ohne dass er über die Linie rutscht – wie eine Verteidigerin an der blauen Linie. Kopf oben!" }
+    ]
+  },
+  schiessen: {
+    label: "Schiessen",
+    emoji: "🎯",
+    subtitle: "Schusstechnik, Präzision und Schnelligkeit trainieren",
+    exercises: [
+      { id: "sc1", title: "Wrist Shot Technik", dose: "3 x 10 Schüsse", secs: 120, level: 1, desc: "Gewicht von hinten nach vorne verlagern, Puck über die Schaufel rollen, Handgelenk peitscht am Ende durch." },
+      { id: "sc2", title: "Snap Shot", dose: "3 x 10 Schüsse", secs: 120, level: 2, desc: "Kurzer, schneller Abschluss ohne grossen Ausholschwung – ideal für schnelle Abschlüsse aus dem Getümmel." },
+      { id: "sc3", title: "Schiessen aus der Bewegung", dose: "3 x 10 Wiederholungen", secs: 120, level: 2, desc: "Puck erhalten und ohne Verzögerung sofort aufs Tor schiessen – simuliert Spielsituationen." },
+      { id: "sc4", title: "Zielschiessen auf die Ecken", dose: "20 Schüsse", secs: 180, level: 1, desc: "Dosen oder Hütchen in die vier Torecken stellen und gezielt anvisieren. Treffer zählen und Highscore notieren." },
+      { id: "sc5", title: "Backhand Shot", dose: "3 x 10 Schüsse", secs: 120, level: 2, desc: "Rückhand-Schusstechnik üben – Puck tief auf der Schaufel halten und aus der Hüfte schiessen." },
+      { id: "sc6", title: "Schnelle Schussfolge", dose: "3 x 5 Pucks", secs: 90, level: 2, desc: "Mehrere Pucks nacheinander möglichst schnell und sauber verwerten – Rhythmus und Handgeschwindigkeit trainieren." },
+      { id: "sc7", title: "One-Timer", dose: "3 x 10 Schüsse", secs: 120, level: 3, desc: "Direktabnahme eines zugespielten Pucks (oder von der Bande abprallen lassen) – Timing ist alles." },
+      { id: "sc8", title: "Schuss nach Deke", dose: "3 x 8", secs: 120, level: 3, desc: "Erst ein Täuschungsmanöver (Deke) um ein Hindernis, dann sofort präziser Abschluss in eine gewählte Ecke." },
+      { id: "sc9", title: "Slap Shot", dose: "3 x 8 Schüsse", secs: 150, level: 3, desc: "Ausholen, Gewicht aufs vordere Bein verlagern, kurz VOR dem Puck auftreffen und durchziehen – der Hammer von der blauen Linie." },
+      { id: "sc10", title: "Flach & hart von der Distanz", dose: "3 x 10 Schüsse", secs: 120, level: 2, desc: "Aus grösserer Entfernung flach und hart aufs Tor – Verteidiger-Schüsse müssen durchs Getümmel ans Netz kommen, nicht in Brusthöhe hängen bleiben." }
+    ]
+  },
+  kraft: {
+    label: "Kraft",
+    emoji: "💪",
+    subtitle: "Athletik und Stabilität für mehr Power auf dem Eis",
+    exercises: [
+      { id: "kr1", title: "Kniebeugen (Squats)", dose: "3 x 15", secs: 90, level: 1, desc: "Füsse hüftbreit, Knie in Zehenrichtung, Rücken gerade halten – Basis für Schusskraft und Skating." },
+      { id: "kr2", title: "Ausfallschritte (Lunges)", dose: "3 x 10 pro Bein", secs: 90, level: 1, desc: "Grosser Schritt nach vorne, Knie hinten fast bis zum Boden, Oberkörper aufrecht." },
+      { id: "kr3", title: "Liegestütze (Push-ups)", dose: "3 x 8–12", secs: 90, level: 1, desc: "Körper in einer Linie halten, Ellbogen nah am Körper, kontrolliert runter und hoch." },
+      { id: "kr4", title: "Unterarmstütz (Plank)", dose: "3 x 30 Sek", secs: 30, level: 1, desc: "Bauch anspannen, Rücken gerade, Hüfte nicht durchhängen lassen – Rumpfstabilität für den Schuss." },
+      { id: "kr5", title: "Skater Jumps", dose: "3 x 10 pro Seite", secs: 60, level: 2, desc: "Seitliche Sprünge wie beim Schlittschuhschritt – landen und kurz stabilisieren, dann zur anderen Seite springen." },
+      { id: "kr6", title: "Wandsitzen (Wall Sit)", dose: "3 x 30–45 Sek", secs: 45, level: 2, desc: "Rücken an der Wand, Oberschenkel parallel zum Boden halten – Ausdauer für die Beine." },
+      { id: "kr7", title: "Einbeinige Kniebeuge (Pistol-Vorstufe)", dose: "3 x 5 pro Bein", secs: 90, level: 3, desc: "Auf einem Bein so tief wie möglich in die Hocke, das andere Bein nach vorne gestreckt – an Stuhl festhalten erlaubt." },
+      { id: "kr8", title: "Burpees", dose: "3 x 8", secs: 60, level: 3, desc: "Liegestütz, aufspringen, Strecksprung – das Ganzkörper-Kraftpaket für Explosivität." },
+      { id: "kr9", title: "Seitliches Shuffle", dose: "3 x 30 Sek", secs: 30, level: 2, desc: "In tiefer Position schnelle seitliche Schritte zwischen zwei Markierungen – genau die Beinarbeit, die eine Verteidigerin beim Rückwärtsskaten braucht." }
+    ]
+  },
+  beweglichkeit: {
+    label: "Beweglichkeit",
+    emoji: "🤸",
+    subtitle: "Mobilität für Skating, Schusskraft und Verletzungsvorbeugung",
+    exercises: [
+      { id: "bw1", title: "Hüftöffner", dose: "2 x 10 pro Seite", secs: 60, level: 1, desc: "Dynamisches Dehnen der Hüfte im Stand oder Ausfallschritt – wichtig für tiefe Skating-Position." },
+      { id: "bw2", title: "Beinschwingen", dose: "2 x 10 pro Bein", secs: 60, level: 1, desc: "Bein locker nach vorne/hinten und seitlich schwingen, Halt an einer Wand oder Stuhl." },
+      { id: "bw3", title: "Oberkörperrotation mit Stock", dose: "2 x 10", secs: 60, level: 1, desc: "Stock hinter dem Rücken über die Ellbogen legen und den Oberkörper kontrolliert nach links/rechts drehen." },
+      { id: "bw4", title: "Waden- und Oberschenkeldehnung", dose: "je 30 Sek pro Seite", secs: 120, level: 1, desc: "Statisches Dehnen nach dem Training – Wade, vordere und hintere Oberschenkelmuskulatur." },
+      { id: "bw5", title: "Schulteröffner / Armkreisen", dose: "2 x 10", secs: 45, level: 1, desc: "Grosse, langsame Armkreise vorwärts und rückwärts – lockert Schultern für den Schuss." },
+      { id: "bw6", title: "Cat-Cow für den Rücken", dose: "10 Wiederholungen", secs: 60, level: 1, desc: "Im Vierfüsslerstand Rücken abwechselnd rund machen und durchhängen lassen – lockert die Wirbelsäule." },
+      { id: "bw7", title: "Tiefe Hocke halten (Goalie Squat)", dose: "3 x 30 Sek", secs: 30, level: 2, desc: "In der tiefen Hocke bleiben, Fersen am Boden, Rücken gerade – Hüft- und Sprunggelenksmobilität wie ein Goalie." },
+      { id: "bw8", title: "Spagat-Vorbereitung / Adduktoren", dose: "3 x 30 Sek pro Seite", secs: 30, level: 3, desc: "Seitlicher Ausfallschritt tief halten oder Richtung Seitspagat arbeiten – für lange Schrittweite beim Skating." }
+    ]
+  }
+};
+
+// ---------- Trainingsprogramme (inspiriert von strukturierten Programmen wie iTrain Hockey) ----------
+const PROGRAMS = [
+  {
+    id: "blueline",
+    title: "Blue Line Defenderin",
+    emoji: "🛡️",
+    goal: "Dein Programm: harter Schuss von der blauen Linie, seitliche Schnelligkeit und Stabilität – für Verteidigerinnen (13–15)",
+    weeks: 3,
+    days: [
+      ["sc10", "kr9", "bw1"],
+      ["sh9", "kr1", "bw3"],
+      ["sc1", "kr5", "bw7"],
+      ["sh6", "kr4", "bw2"],
+      ["sc10", "sc4", "kr9"],
+      ["kr2", "kr6", "bw4"],
+      ["bw4", "bw6"],
+      ["sc9", "kr1", "bw3"],
+      ["sh9", "sh3", "kr9"],
+      ["sc9", "sc10", "kr4"],
+      ["kr5", "kr7", "bw7"],
+      ["sc4", "sh6", "bw1"],
+      ["sc9", "kr8", "kr9"],
+      ["bw4", "bw6"],
+      ["sc9", "sc10", "kr5"],
+      ["sh9", "sh8", "kr9"],
+      ["sc9", "sc3", "kr7"],
+      ["kr8", "kr5", "bw7"],
+      ["sc10", "sc4", "sh9"],
+      ["sc9", "sc10", "sc3"],
+      ["bw4", "bw6", "bw8"]
+    ]
+  },
+  {
+    id: "softhands",
+    title: "Soft Hands Bootcamp",
+    emoji: "🥅",
+    goal: "Weichere Hände und schnelleres Stickhandling in 2 Wochen",
+    weeks: 2,
+    days: [
+      ["sh1", "sh2", "bw5"],
+      ["sh4", "sh2", "bw3"],
+      ["sh1", "sh6", "bw5"],
+      ["sh2", "sh5", "bw3"],
+      ["sh4", "sh6", "bw5"],
+      ["sh1", "sh2", "sh4"],
+      ["bw4", "bw6"],
+      ["sh3", "sh2", "bw5"],
+      ["sh5", "sh6", "bw3"],
+      ["sh3", "sh4", "bw5"],
+      ["sh5", "sh1", "bw3"],
+      ["sh3", "sh6", "bw5"],
+      ["sh3", "sh5", "sh6"],
+      ["bw4", "bw6"]
+    ]
+  },
+  {
+    id: "schusskraft",
+    title: "Schusskraft-Programm",
+    emoji: "🎯",
+    goal: "Härterer und präziserer Schuss in 3 Wochen",
+    weeks: 3,
+    days: [
+      ["sc1", "kr1", "bw3"],
+      ["sc4", "kr4", "bw5"],
+      ["sc1", "kr3", "bw3"],
+      ["sc4", "kr1", "bw4"],
+      ["sc1", "sc4", "kr4"],
+      ["kr2", "kr6", "bw4"],
+      ["bw4", "bw6"],
+      ["sc2", "kr1", "bw3"],
+      ["sc5", "kr5", "bw5"],
+      ["sc2", "kr3", "bw3"],
+      ["sc5", "sc4", "kr4"],
+      ["sc2", "sc6", "kr5"],
+      ["kr2", "kr6", "bw4"],
+      ["bw4", "bw6"],
+      ["sc3", "sc2", "kr5"],
+      ["sc6", "sc5", "kr1"],
+      ["sc3", "sc4", "kr3"],
+      ["sc6", "sc2", "kr5"],
+      ["sc3", "sc5", "sc4"],
+      ["sc6", "sc3", "sc2"],
+      ["bw4", "bw6"]
+    ]
+  },
+  {
+    id: "athletik",
+    title: "Off-Ice Athletik",
+    emoji: "💪",
+    goal: "Mehr Kraft, Explosivität und Beweglichkeit in 2 Wochen",
+    weeks: 2,
+    days: [
+      ["kr1", "kr3", "bw1"],
+      ["kr2", "kr4", "bw2"],
+      ["kr5", "kr6", "bw7"],
+      ["kr1", "kr4", "bw1"],
+      ["kr2", "kr5", "bw2"],
+      ["kr3", "kr6", "bw7"],
+      ["bw4", "bw6", "bw1"],
+      ["kr5", "kr1", "bw7"],
+      ["kr8", "kr4", "bw1"],
+      ["kr7", "kr2", "bw2"],
+      ["kr8", "kr5", "bw7"],
+      ["kr7", "kr3", "bw1"],
+      ["kr8", "kr7", "kr5"],
+      ["bw4", "bw6", "bw8"]
+    ]
+  }
+];
+
+const ALL_EXERCISES = {};
+Object.entries(CATEGORIES).forEach(([catKey, cat]) => {
+  cat.exercises.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: catKey }; });
+});
+
+// ---------- Abzeichen ----------
+const BADGES = [
+  { id: "first", emoji: "🏒", title: "Erster Schritt", desc: "Erste Übung abgeschlossen", check: () => totalCompletions() >= 1 },
+  { id: "ex25", emoji: "🎽", title: "Fleissig", desc: "25 Übungen abgeschlossen", check: () => totalCompletions() >= 25 },
+  { id: "ex100", emoji: "🚀", title: "Trainingsmaschine", desc: "100 Übungen abgeschlossen", check: () => totalCompletions() >= 100 },
+  { id: "streak3", emoji: "🔥", title: "Dranbleiberin", desc: "3 Tage Streak", check: () => getStreak() >= 3 },
+  { id: "streak7", emoji: "⚡", title: "Eine Woche stark", desc: "7 Tage Streak", check: () => getStreak() >= 7 },
+  { id: "streak14", emoji: "💎", title: "Eisern", desc: "14 Tage Streak", check: () => getStreak() >= 14 },
+  { id: "level5", emoji: "🌟", title: "Aufsteigerin", desc: "Level 5 erreicht", check: () => totalCompletions() * 10 >= 400 },
+  { id: "allround", emoji: "🎯", title: "Allrounderin", desc: "In jeder Kategorie 5+ Übungen", check: () => Object.values(completionsByCategory()).every(c => c >= 5) },
+  { id: "firstprog", emoji: "🏆", title: "Durchgezogen", desc: "Erstes Programm abgeschlossen", check: () => PROGRAMS.some(p => programProgress(p).done >= p.days.length) },
+  { id: "defender", emoji: "🛡️", title: "Blue Line Bossin", desc: "Verteidigerinnen-Programm abgeschlossen", check: () => { const p = PROGRAMS.find(x => x.id === "blueline"); return programProgress(p).done >= p.days.length; } }
+];
+
+function checkBadges() {
+  if (!state.badges) state.badges = [];
+  let earned = false;
+  BADGES.forEach(b => {
+    if (!state.badges.includes(b.id) && b.check()) {
+      state.badges.push(b.id);
+      earned = true;
+    }
+  });
+  if (earned) saveState(state);
+}
+
+const STORAGE_KEY = "hockeySkillsTracker";
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [] };
+  } catch {
+    return { days: {}, programs: {}, badges: [] };
+  }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+let state = loadState();
+let activeTab = "dashboard";
+let levelFilter = 0; // 0 = alle
+
+// ---------- Tracking ----------
+function isDoneToday(exId) {
+  const day = state.days[todayKey()];
+  return !!(day && day.includes(exId));
+}
+
+function markDone(exId) {
+  const key = todayKey();
+  if (!state.days[key]) state.days[key] = [];
+  if (!state.days[key].includes(exId)) state.days[key].push(exId);
+  saveState(state);
+  checkBadges();
+}
+
+function toggleExercise(exId) {
+  const key = todayKey();
+  if (!state.days[key]) state.days[key] = [];
+  const idx = state.days[key].indexOf(exId);
+  if (idx >= 0) state.days[key].splice(idx, 1);
+  else state.days[key].push(exId);
+  saveState(state);
+  checkBadges();
+  render();
+}
+
+function totalCompletions() {
+  return Object.values(state.days).reduce((sum, list) => sum + list.length, 0);
+}
+
+function completionsByCategory() {
+  const counts = {};
+  Object.keys(CATEGORIES).forEach(cat => (counts[cat] = 0));
+  Object.values(state.days).forEach(list => {
+    list.forEach(exId => {
+      const ex = ALL_EXERCISES[exId];
+      if (ex) counts[ex.category]++;
+    });
+  });
+  return counts;
+}
+
+function getStreak() {
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    const key = d.toISOString().slice(0, 10);
+    const list = state.days[key];
+    if (list && list.length > 0) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else if (key === todayKey()) {
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function youtubeSearchUrl(query) {
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+}
+
+// ---------- Programme ----------
+function programProgress(prog) {
+  const done = (state.programs[prog.id] && state.programs[prog.id].completedDays) || [];
+  return { done: done.length, total: prog.days.length };
+}
+
+function currentProgramDay(prog) {
+  const done = (state.programs[prog.id] && state.programs[prog.id].completedDays) || [];
+  for (let i = 0; i < prog.days.length; i++) {
+    if (!done.includes(i)) return i;
+  }
+  return -1; // fertig
+}
+
+function completeProgramDay(progId, dayIdx) {
+  if (!state.programs[progId]) state.programs[progId] = { completedDays: [] };
+  if (!state.programs[progId].completedDays.includes(dayIdx)) {
+    state.programs[progId].completedDays.push(dayIdx);
+  }
+  saveState(state);
+  checkBadges();
+}
+
+// ---------- Geführtes Training (Session-Player) ----------
+let session = null; // { exercises: [ids], step, progId, dayIdx, timerLeft, timerRunning, timerHandle }
+
+function startSession(exIds, progId, dayIdx) {
+  stopTimer();
+  session = {
+    exercises: exIds,
+    step: 0,
+    progId: progId != null ? progId : null,
+    dayIdx: dayIdx != null ? dayIdx : null,
+    timerLeft: ALL_EXERCISES[exIds[0]].secs,
+    timerRunning: false,
+    timerHandle: null
+  };
+  renderSession();
+}
+
+function startDay(progId, dayIdx) {
+  const prog = PROGRAMS.find(p => p.id === progId);
+  startSession(prog.days[dayIdx], progId, dayIdx);
+}
+
+function stopTimer() {
+  if (session && session.timerHandle) {
+    clearInterval(session.timerHandle);
+    session.timerHandle = null;
+    session.timerRunning = false;
+  }
+}
+
+function toggleTimer() {
+  if (!session) return;
+  if (session.timerRunning) {
+    stopTimer();
+  } else {
+    session.timerRunning = true;
+    session.timerHandle = setInterval(() => {
+      session.timerLeft--;
+      if (session.timerLeft <= 0) {
+        stopTimer();
+        session.timerLeft = 0;
+        try { navigator.vibrate && navigator.vibrate(300); } catch {}
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+  updateTimerDisplay();
+}
+
+function resetTimer() {
+  if (!session) return;
+  stopTimer();
+  session.timerLeft = ALL_EXERCISES[session.exercises[session.step]].secs;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("timerDisplay");
+  const btn = document.getElementById("timerToggleBtn");
+  if (!el || !session) return;
+  const m = Math.floor(session.timerLeft / 60);
+  const s = session.timerLeft % 60;
+  el.textContent = m + ":" + String(s).padStart(2, "0");
+  el.classList.toggle("timer-done", session.timerLeft === 0);
+  if (btn) btn.textContent = session.timerRunning ? "⏸ Pause" : "▶ Start";
+}
+
+function nextExercise() {
+  if (!session) return;
+  markDone(session.exercises[session.step]);
+  if (session.step < session.exercises.length - 1) {
+    session.step++;
+    stopTimer();
+    session.timerLeft = ALL_EXERCISES[session.exercises[session.step]].secs;
+    renderSession();
+  } else {
+    // Session fertig
+    if (session.progId != null) completeProgramDay(session.progId, session.dayIdx);
+    const wasProgram = session.progId != null;
+    stopTimer();
+    session = null;
+    renderSessionComplete(wasProgram);
+  }
+}
+
+function cancelSession() {
+  stopTimer();
+  session = null;
+  render();
+}
+
+function renderSession() {
+  const app = document.getElementById("app");
+  const ex = ALL_EXERCISES[session.exercises[session.step]];
+  const lvl = LEVELS[ex.level];
+  app.innerHTML = `
+    <div class="session-player">
+      <div class="session-progress">Übung ${session.step + 1} von ${session.exercises.length}</div>
+      <div class="session-dots">
+        ${session.exercises.map((_, i) => `<span class="s-dot ${i < session.step ? "done" : ""} ${i === session.step ? "current" : ""}"></span>`).join("")}
+      </div>
+      <div class="session-card">
+        <span class="level-badge ${lvl.cls}">${lvl.label}</span>
+        <h2>${ex.title}</h2>
+        <div class="exercise-dose">${ex.dose}</div>
+        <p>${ex.desc}</p>
+        <div class="timer-box">
+          <div class="timer-display" id="timerDisplay"></div>
+          <div class="timer-controls">
+            <button class="btn btn-done" id="timerToggleBtn" onclick="toggleTimer()">▶ Start</button>
+            <button class="btn btn-video" onclick="resetTimer()">↺ Zurücksetzen</button>
+          </div>
+        </div>
+        <a class="btn btn-video" target="_blank" rel="noopener"
+           href="${youtubeSearchUrl("Eishockey " + ex.title + " Übung")}">▶ Video-Tipps</a>
+      </div>
+      <div class="session-actions">
+        <button class="btn btn-next" onclick="nextExercise()">
+          ${session.step < session.exercises.length - 1 ? "✓ Fertig – nächste Übung" : "🏁 Training abschliessen"}
+        </button>
+        <button class="btn-reset" onclick="cancelSession()">Abbrechen</button>
+      </div>
+    </div>
+  `;
+  updateTimerDisplay();
+  updateHeaderStats();
+}
+
+function renderSessionComplete(wasProgram) {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="session-player">
+      <div class="session-card session-complete">
+        <div class="complete-emoji">🎉🏒</div>
+        <h2>Training geschafft!</h2>
+        <p>Super gemacht! ${wasProgram ? "Der Programmtag ist abgehakt." : "Alle Übungen erledigt."} Punkte und Streak wurden gutgeschrieben.</p>
+        <button class="btn btn-next" onclick="activeTab='${wasProgram ? "programme" : "dashboard"}'; syncTabs(); render();">Weiter</button>
+      </div>
+    </div>
+  `;
+  updateHeaderStats();
+}
+
+// ---------- Seiten ----------
+function levelBadge(level) {
+  const lvl = LEVELS[level];
+  return `<span class="level-badge ${lvl.cls}">${lvl.label}</span>`;
+}
+
+function renderExerciseCard(exercise) {
+  const done = isDoneToday(exercise.id);
+  return `
+    <div class="exercise-card ${done ? "done" : ""}">
+      <div class="exercise-title">
+        <span>${exercise.title}</span>
+        <span class="exercise-dose">${exercise.dose}</span>
+      </div>
+      <div>${levelBadge(exercise.level)}</div>
+      <div class="exercise-desc">${exercise.desc}</div>
+      <div class="card-actions">
+        <a class="btn btn-video" target="_blank" rel="noopener"
+           href="${youtubeSearchUrl("Eishockey " + exercise.title + " Übung")}">
+          ▶ Video-Tipps
+        </a>
+        <button class="btn btn-done ${done ? "is-done" : ""}" onclick="toggleExercise('${exercise.id}')">
+          ${done ? "✓ Erledigt" : "Als erledigt markieren"}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function setLevelFilter(lvl) {
+  levelFilter = lvl;
+  render();
+}
+
+function renderCategoryPage(catKey) {
+  const cat = CATEGORIES[catKey];
+  const exercises = cat.exercises.filter(e => levelFilter === 0 || e.level === levelFilter);
+  return `
+    <div class="section-title">${cat.emoji} ${cat.label}</div>
+    <div class="section-sub">${cat.subtitle}</div>
+    <div class="level-filter">
+      <button class="filter-btn ${levelFilter === 0 ? "active" : ""}" onclick="setLevelFilter(0)">Alle</button>
+      <button class="filter-btn ${levelFilter === 1 ? "active" : ""}" onclick="setLevelFilter(1)">🟢 Anfänger</button>
+      <button class="filter-btn ${levelFilter === 2 ? "active" : ""}" onclick="setLevelFilter(2)">🟡 Fortgeschritten</button>
+      <button class="filter-btn ${levelFilter === 3 ? "active" : ""}" onclick="setLevelFilter(3)">🔴 Profi</button>
+    </div>
+    <div class="quick-session-row">
+      <button class="btn btn-next" onclick='startSession(${JSON.stringify(exercises.map(e => e.id))})'>
+        ▶ Alle ${exercises.length} Übungen als geführtes Training starten
+      </button>
+    </div>
+    <div class="exercise-grid">
+      ${exercises.map(renderExerciseCard).join("")}
+    </div>
+  `;
+}
+
+function renderProgramsPage() {
+  return `
+    <div class="section-title">📅 Trainingsprogramme</div>
+    <div class="section-sub">Strukturierte Programme mit klarem Ziel – Tag für Tag durchziehen wie die Profis!</div>
+    <div class="program-list">
+      ${PROGRAMS.map(prog => {
+        const { done, total } = programProgress(prog);
+        const curDay = currentProgramDay(prog);
+        const pct = Math.round((done / total) * 100);
+        const finished = curDay === -1;
+        const dayExercises = finished ? [] : prog.days[curDay].map(id => ALL_EXERCISES[id]);
+        return `
+          <div class="program-card">
+            <div class="program-head">
+              <div>
+                <div class="program-title">${prog.emoji} ${prog.title}</div>
+                <div class="program-goal">${prog.goal}</div>
+              </div>
+              <div class="program-week">${prog.weeks} Wochen</div>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="program-status">
+              ${finished
+                ? `🏆 Programm abgeschlossen! Stark!`
+                : `Tag ${curDay + 1} von ${total} · ${pct}% geschafft`}
+            </div>
+            ${finished ? "" : `
+              <div class="day-preview">
+                Heute: ${dayExercises.map(e => e.title).join(" · ")}
+              </div>
+              <button class="btn btn-next" onclick="startDay('${prog.id}', ${curDay})">
+                ▶ Tag ${curDay + 1} starten
+              </button>
+            `}
+            ${done > 0 ? `<button class="btn-reset prog-reset" onclick="resetProgram('${prog.id}')">Programm zurücksetzen</button>` : ""}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function resetProgram(progId) {
+  if (confirm("Dieses Programm wirklich von vorne beginnen?")) {
+    delete state.programs[progId];
+    saveState(state);
+    render();
+  }
+}
+
+function renderDashboard() {
+  const streak = getStreak();
+  const points = totalCompletions() * 10;
+  const level = Math.floor(points / 100) + 1;
+  const totalExercisesToday = Object.values(CATEGORIES).reduce((s, c) => s + c.exercises.length, 0);
+  const doneToday = (state.days[todayKey()] || []).length;
+  const catCounts = completionsByCategory();
+
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const list = state.days[key] || [];
+    days.push({
+      label: d.toLocaleDateString("de-DE", { weekday: "short" }),
+      dateNum: d.getDate(),
+      active: list.length > 0
+    });
+  }
+
+  const activePrograms = PROGRAMS.map(p => ({ p, prog: programProgress(p), cur: currentProgramDay(p) }))
+    .filter(x => x.prog.done > 0 && x.cur !== -1);
+
+  return `
+    <div class="section-title">📊 Deine Übersicht</div>
+    <div class="section-sub">So läuft dein Training gerade</div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="big">${doneToday} / ${totalExercisesToday}</div>
+        <div class="label">Übungen heute</div>
+      </div>
+      <div class="dash-card">
+        <div class="big">🔥 ${streak}</div>
+        <div class="label">Tage-Streak</div>
+      </div>
+      <div class="dash-card">
+        <div class="big">⭐ ${points}</div>
+        <div class="label">Punkte gesamt</div>
+      </div>
+      <div class="dash-card">
+        <div class="big">🏆 ${level}</div>
+        <div class="label">Level</div>
+      </div>
+    </div>
+
+    ${activePrograms.length > 0 ? `
+      <div class="section-title" style="font-size:1.1rem;">Laufende Programme</div>
+      <div class="category-progress" style="margin-bottom:20px;">
+        ${activePrograms.map(({ p, prog, cur }) => `
+          <div class="cat-row">
+            <div class="cat-name">${p.emoji} ${p.title}</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.round((prog.done / prog.total) * 100)}%"></div></div>
+            <button class="btn btn-done" style="padding:6px 10px;" onclick="startDay('${p.id}', ${cur})">Tag ${cur + 1} ▶</button>
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+
+    <div class="section-title" style="font-size:1.1rem;">Letzte 7 Tage</div>
+    <div class="calendar-strip">
+      ${days.map(d => `
+        <div class="day-dot ${d.active ? "active" : ""}">
+          <span class="d">${d.label}</span>${d.dateNum}
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="section-title" style="font-size:1.1rem; margin-top:24px;">Fortschritt pro Kategorie</div>
+    <div class="category-progress">
+      ${Object.entries(CATEGORIES).map(([key, cat]) => {
+        const count = catCounts[key] || 0;
+        const pct = Math.min(100, (count / (cat.exercises.length * 4)) * 100);
+        return `
+          <div class="cat-row">
+            <div class="cat-name">${cat.emoji} ${cat.label}</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="cat-count">${count}x</div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <div class="section-title" style="font-size:1.1rem; margin-top:24px;">🏅 Abzeichen (${(state.badges || []).length} / ${BADGES.length})</div>
+    <div class="badge-grid">
+      ${BADGES.map(b => {
+        const unlocked = (state.badges || []).includes(b.id);
+        return `
+          <div class="badge-tile ${unlocked ? "unlocked" : "locked"}" title="${b.desc}">
+            <div class="badge-emoji">${unlocked ? b.emoji : "🔒"}</div>
+            <div class="badge-title">${b.title}</div>
+            <div class="badge-desc">${b.desc}</div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <div class="reset-row">
+      <button class="btn-reset" onclick="resetProgress()">Fortschritt zurücksetzen</button>
+    </div>
+  `;
+}
+
+function resetProgress() {
+  if (confirm("Wirklich den gesamten Fortschritt löschen?")) {
+    state = { days: {}, programs: {}, badges: [] };
+    saveState(state);
+    render();
+  }
+}
+
+function updateHeaderStats() {
+  document.getElementById("streakValue").textContent = getStreak();
+  document.getElementById("pointsValue").textContent = totalCompletions() * 10;
+  document.getElementById("levelValue").textContent = Math.floor((totalCompletions() * 10) / 100) + 1;
+}
+
+function syncTabs() {
+  document.querySelectorAll(".tab-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === activeTab)
+  );
+}
+
+function render() {
+  if (session) { renderSession(); return; }
+  const app = document.getElementById("app");
+  if (activeTab === "dashboard") app.innerHTML = renderDashboard();
+  else if (activeTab === "programme") app.innerHTML = renderProgramsPage();
+  else app.innerHTML = renderCategoryPage(activeTab);
+  updateHeaderStats();
+}
+
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest(".tab-btn");
+  if (!btn) return;
+  if (session && !confirm("Laufendes Training abbrechen?")) return;
+  stopTimer();
+  session = null;
+  activeTab = btn.dataset.tab;
+  levelFilter = 0;
+  syncTabs();
+  render();
+});
+
+render();
