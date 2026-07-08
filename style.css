@@ -147,6 +147,20 @@ main {
   margin-bottom: 6px;
 }
 
+.sommer-banner {
+  display: inline-block;
+  background: rgba(247,199,90,0.14);
+  color: var(--gold);
+  border: 1px solid rgba(247,199,90,0.4);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.sommer-toggle { margin-top: 4px; }
+
 .heute-day {
   font-size: 2rem;
   line-height: 1.1;

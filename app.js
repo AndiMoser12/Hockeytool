@@ -218,6 +218,62 @@ const PROGRAMS = [
   }
 ];
 
+// ---------- Sommertrainingsplan U14 (aus dem Word-Dokument) ----------
+// 8 Wochen, 4 Trainingstage (Mo/Di/Do/Sa) + 3 Ruhetage (Mi/Fr/So), 4 Phasen mit Progression
+const SOMMERPLAN_START = "2026-07-13"; // Montag, Woche 1 – bei Bedarf anpassen
+
+const SOMMER_PHASEN = {
+  1: { name: "Grundlagen", motto: "Technik sauber aufbauen, Körper an Belastung gewöhnen." },
+  2: { name: "Aufbau", motto: "Mehr Umfang, erste Intervalle, mehr Schüsse." },
+  3: { name: "Intensität", motto: "Explosivität, Schnelligkeit, Schuss aus Bewegung." },
+  4: { name: "Frische", motto: "Umfang halbieren, spielerisch – ausgeruht zum Saisonstart!" }
+};
+
+function sommerPhase(week) {
+  return week <= 2 ? 1 : week <= 5 ? 2 : week <= 7 ? 3 : 4;
+}
+
+// dose: pro Phase (1–4); fehlt eine Phase, gilt Phase 1
+const SOMMER_TAGE = {
+  1: {
+    name: "Tag 1 – Athletik & Schnelligkeit", emoji: "⛰️",
+    exercises: [
+      { base: "so_wu1", title: "Einlaufen + Lauf-ABC", secs: 600, dose: { 1: "10 Min" }, desc: "Locker einlaufen, dann Lauf-ABC: Skippings, Anfersen, Seitgalopp – zum Schluss dynamisches Dehnen." },
+      { base: "so_sprint", title: "Hügelsprints", secs: 900, dose: { 1: "4–6 × 10–15 m", 2: "6–8 × 15–20 m", 3: "8–10 × 20 m", 4: "3–4 × 15 m locker" }, desc: "Bergauf sprinten, locker zurückgehen = Pause. Voller Einsatz, aber saubere Technik – aufhören, sobald die Sprints deutlich langsamer werden." },
+      { base: "so_jump", title: "Sprungkraft", secs: 600, dose: { 1: "je 3 × 8", 4: "je 2 × 6 locker" }, desc: "Am flachen Stück: Standweitsprünge, Skater-Jumps (seitlich, eishockeyspezifisch) und einbeinige Sprünge – volle Erholung dazwischen." },
+      { base: "so_core", title: "Rumpf/Core-Zirkel", secs: 480, dose: { 1: "2 Runden à 30–40 Sek", 2: "2–3 Runden à 30–40 Sek", 3: "3 Runden à 30–40 Sek", 4: "2 Runden locker" }, desc: "Unterarmstütz (Plank), Seitstütz je Seite, Dead Bug, Russian Twist." },
+      { base: "so_cool1", title: "Auslaufen + Dehnen", secs: 300, dose: { 1: "5 Min" }, desc: "Locker auslaufen und die beanspruchte Muskulatur dehnen." }
+    ]
+  },
+  2: {
+    name: "Tag 2 – Schuss & Stickhandling", emoji: "🎯",
+    exercises: [
+      { base: "so_stick", title: "Stickhandling-Platte", secs: 1080, dose: { 1: "15–20 Min · Grundmuster, Tempo mittel", 2: "15–20 Min · Tempo hoch, Kopf oben", 3: "15–20 Min · Höchsttempo + Kombination", 4: "15 Min · locker & spielerisch" }, desc: "Enge Puckführung, weite Ausholbewegungen, Toe-Drags, Vorhand-Rückhand schnell – dabei Blick vom Puck lösen (Kopf oben!). Tempo wöchentlich steigern." },
+      { base: "so_shot", title: "Schusstraining aufs Goal", secs: 1200, dose: { 1: "50–60 Schüsse", 2: "70–80 Schüsse", 3: "80–100 Schüsse", 4: "40–50 Schüsse" }, desc: "Von der Schussplatte: Handgelenkschuss und Snapshot auf die vier Ecken (Ziele markieren, z.B. mit Klebeband oder PET-Flaschen). Backhand nicht vergessen – Qualität vor Menge!" },
+      { base: "so_combo", title: "Kombination: Stickhandling → Schuss", secs: 600, dose: { 1: "heute optional (fester Teil ab Phase 2)", 2: "10–15 Wiederholungen", 3: "15 Wiederholungen, Höchsttempo", 4: "10 locker" }, desc: "Stickhandling-Sequenz direkt in den Schuss überführen: Puck aus der Bewegung ziehen und schiessen." },
+      { base: "so_zielspiel", title: "Abschlussspiel", secs: 300, dose: { 1: "10 Schüsse als Wettkampf" }, desc: "Die letzten 10 Schüsse zählen: Wie viele treffen die gewählte Ecke? Ergebnis notieren und nächste Woche schlagen!" }
+    ]
+  },
+  4: {
+    name: "Tag 3 – Inlineskating", emoji: "🛼",
+    exercises: [
+      { base: "so_roll", title: "Lockeres Einrollen", secs: 600, dose: { 1: "10 Min" }, desc: "Locker einrollen und warm werden. Sicherheit: immer mit Helm, Handgelenk-, Ellbogen- und Knieschutz!" },
+      { base: "so_skate", title: "Skating-Technik", secs: 900, dose: { 1: "15 Min" }, desc: "Übersetzen vorwärts/rückwärts in beide Richtungen (Kreise fahren), enge Kurven, explosive Starts – tiefe Hockeyposition halten." },
+      { base: "so_ausdauer", title: "Inline-Ausdauer", secs: 1800, dose: { 1: "20–30 Min locker", 2: "30 Min + 6 × 30 Sek schnell / 90 Sek locker", 3: "35–40 Min + 8 × 30 Sek schnell / 60 Sek locker", 4: "20 Min locker" }, desc: "Grundlagenausdauer rollen; ab Phase 2 mit schnellen Intervallen gemäss Dosierung." },
+      { base: "so_stickroll", title: "Optional: Stickhandling beim Rollen", secs: 600, dose: { 1: "10 Min (optional)" }, desc: "Wer mag: Stock und Ball mitnehmen und Stickhandling beim Rollen einbauen." }
+    ]
+  },
+  6: {
+    name: "Tag 4 – Kraft & Kombitraining", emoji: "💪",
+    exercises: [
+      { base: "so_wu4", title: "Einlaufen + Mobilisation", secs: 600, dose: { 1: "10 Min" }, desc: "Locker einlaufen und Gelenke mobilisieren." },
+      { base: "so_zirkel", title: "Kraftzirkel (Eigengewicht)", secs: 1200, dose: { 1: "2 Runden", 2: "3 Runden", 3: "3 Runden, kürzere Pausen", 4: "1–2 Runden locker" }, desc: "Kniebeugen (12×), Ausfallschritte (10× je Bein), Liegestütze (8–12×), Hip Thrusts (12×), Superman (12×). Saubere Ausführung vor Wiederholungszahl – keine Zusatzgewichte nötig." },
+      { base: "so_huegel", title: "Hügel zügig bergauf", secs: 600, dose: { 1: "3–4 Durchgänge" }, desc: "Zügig bergauf gehen/laufen (Beinkraft), bergab bewusst langsam und kontrolliert (Bremskraft)." },
+      { base: "so_spielformen", title: "Spielformen", secs: 1080, dose: { 1: "15–20 Min" }, desc: "Schussparcours (Stickhandling um Hindernisse, dann Abschluss aufs Goal), Zielwettbewerbe, Trickschüsse – dieser Teil darf einfach Spass machen!" }
+    ]
+  }
+};
+
 const ALL_EXERCISES = {};
 
 function rebuildAllExercises() {
@@ -226,6 +282,17 @@ function rebuildAllExercises() {
     cat.exercises.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: catKey }; });
   });
   MENTAL.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: "mental" }; });
+  // Sommerplan-Übungen: pro Phase eigene Variante (Dosierung ändert sich mit der Phase)
+  Object.values(SOMMER_TAGE).forEach(day => {
+    day.exercises.forEach(e => {
+      for (let p = 1; p <= 4; p++) {
+        ALL_EXERCISES[e.base + "_p" + p] = {
+          id: e.base + "_p" + p, title: e.title, dose: e.dose[p] || e.dose[1],
+          secs: e.secs, level: 2, desc: e.desc, category: "sommer"
+        };
+      }
+    });
+  });
 }
 rebuildAllExercises();
 
@@ -360,9 +427,9 @@ const STORAGE_KEY = "hockeySkillsTracker";
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [], challenges: s.challenges || [], rewards: s.rewards || [] };
+    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [], challenges: s.challenges || [], rewards: s.rewards || [], sommerAktiv: s.sommerAktiv !== false };
   } catch {
-    return { days: {}, programs: {}, badges: [], challenges: [], rewards: [] };
+    return { days: {}, programs: {}, badges: [], challenges: [], rewards: [], sommerAktiv: true };
   }
 }
 
@@ -418,7 +485,37 @@ function pickSkills(n, rnd) {
   return [...sh, ...other];
 }
 
+function sommerInfoForDate(d) {
+  if (state && state.sommerAktiv === false) return null;
+  const start = new Date(SOMMERPLAN_START + "T00:00:00");
+  const days = Math.floor((d - start) / 86400000 + 0.05); // +0.05 gegen Sommerzeit-Verschiebung
+  if (days < 0 || days >= 56) return null;
+  const week = Math.floor(days / 7) + 1;
+  return { week, phase: sommerPhase(week) };
+}
+
+function sommerSessionForDate(d) {
+  const info = sommerInfoForDate(d);
+  if (!info) return null;
+  const dow = d.getDay();
+  const phase = SOMMER_PHASEN[info.phase];
+  if (dow === 3 || dow === 0) {
+    return { theme: { name: "Ruhetag", motto: "Kompletter Ruhetag – hier passiert die eigentliche Anpassung. Schlaf: 9+ Stunden anstreben!", emoji: "😴", rest: true }, ids: [], isBossFriday: false, isRest: true, sommer: info };
+  }
+  if (dow === 5) {
+    return { theme: { name: "Aktive Erholung", motto: "Frei – oder leichte aktive Erholung: Schwimmen, lockeres Velofahren, 15 Min Dehnen. Keine Anstrengung!", emoji: "🏊", rest: true }, ids: [], isBossFriday: false, isRest: true, sommer: info };
+  }
+  const day = SOMMER_TAGE[dow];
+  const ids = day.exercises.map(e => e.base + "_p" + info.phase);
+  return {
+    theme: { name: day.name, emoji: day.emoji, motto: `Phase ${info.phase} – ${phase.name}: ${phase.motto}` },
+    ids, isBossFriday: false, isRest: false, sommer: info
+  };
+}
+
 function sessionForDate(d) {
+  const so = sommerSessionForDate(d);
+  if (so) return so;
   const dow = d.getDay();
   const rnd = seededRandom(d.toISOString().slice(0, 10));
   const theme = DAY_THEMES[dow] || SKILLS_THEME;
@@ -608,8 +705,8 @@ function getStreak() {
       d.setDate(d.getDate() - 1);
     } else if (key === todayKey()) {
       d.setDate(d.getDate() - 1);
-    } else if (d.getDay() === 0) {
-      // Ruhetag ohne Training bricht den Streak nicht
+    } else if (sessionForDate(d).isRest) {
+      // Ruhetage (So, im Sommerplan auch Mi/Fr) brechen den Streak nicht
       d.setDate(d.getDate() - 1);
     } else {
       break;
@@ -845,8 +942,26 @@ function renderCategoryPage(catKey) {
   `;
 }
 
+function toggleSommer() {
+  state.sommerAktiv = !state.sommerAktiv;
+  saveState(state);
+  render();
+}
+
+function sommerBanner(sommer) {
+  if (!sommer) return "";
+  return `<div class="sommer-banner">🌞 Sommerplan U14 · Woche ${sommer.week} / 8 · Phase ${sommer.phase}: ${SOMMER_PHASEN[sommer.phase].name}</div>`;
+}
+
+function sommerToggleBtn() {
+  const heute = sommerInfoForDate(new Date());
+  const inRange = (() => { const s = state.sommerAktiv; state.sommerAktiv = true; const r = sommerInfoForDate(new Date()); state.sommerAktiv = s; return !!r; })();
+  if (!inRange) return "";
+  return `<button class="btn-reset sommer-toggle" onclick="toggleSommer()">${state.sommerAktiv !== false ? "Sommerplan pausieren (normaler Rhythmus)" : "🌞 Sommerplan wieder aktivieren"}</button>`;
+}
+
 function renderHeutePage() {
-  const { theme, ids, isBossFriday, isRest } = todaySession();
+  const { theme, ids, isBossFriday, isRest, sommer } = todaySession();
   if (isRest) {
     const rnd = seededRandom(todayKey());
     const stretchIds = seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 2, rnd);
@@ -854,6 +969,7 @@ function renderHeutePage() {
     return `
       <div class="heute-hero">
         <div class="heute-greeting">Hey ${PLAYER.name}! 🏒 ${PLAYER.club}</div>
+        ${sommerBanner(sommer)}
         <div class="heute-day">${theme.emoji} ${theme.name}</div>
         <p class="heute-motto">${theme.motto} Dein Streak bleibt heute auch ohne Training erhalten.</p>
         <div class="heute-done-banner" style="margin-top:14px;">😴 Beine hochlegen, Akku laden – Erholung ist auch Training!</div>
@@ -863,6 +979,7 @@ function renderHeutePage() {
               🧘 Optional: 5 Min lockeres Dehnen (${stretchIds.map(id => ALL_EXERCISES[id].title).join(" + ")})
             </button>`}
       </div>
+      <div class="reset-row">${sommerToggleBtn()}</div>
     `;
   }
   const doneCount = ids.filter(isDoneToday).length;
@@ -874,6 +991,7 @@ function renderHeutePage() {
   return `
     <div class="heute-hero">
       <div class="heute-greeting">Hey ${PLAYER.name}! 🏒 ${PLAYER.club}</div>
+      ${sommerBanner(sommer)}
       <div class="heute-day">${theme.emoji} ${theme.name}</div>
       <p class="heute-motto">${theme.motto} Ca. ${totalMin} Minuten.</p>
       ${allDone ? `<div class="heute-done-banner" style="margin-top:14px;">🎉 Tagestraining geschafft! Bis morgen, Heldin!</div>` : ""}
@@ -907,6 +1025,7 @@ function renderHeutePage() {
         </button>
       </div>
     ` : ""}
+    <div class="reset-row">${sommerToggleBtn()}</div>
   `;
 }
 
@@ -922,6 +1041,10 @@ function renderPlanPage() {
     const friday = new Date(start);
     friday.setDate(start.getDate() + w * 7 + 4);
     const ch = challengeForDate(friday);
+    const soWeek = sommerInfoForDate(friday);
+    const weekTag = soWeek
+      ? `🌞 Sommerplan Phase ${soWeek.phase}: ${SOMMER_PHASEN[soWeek.phase].name}`
+      : `${ch.emoji} ${ch.title}`;
     const monday = new Date(start);
     monday.setDate(start.getDate() + w * 7);
     const sunday = new Date(start);
@@ -967,7 +1090,7 @@ function renderPlanPage() {
         <div class="plan-week-head">
           <span class="plan-week-title">Woche ${w + 1}</span>
           <span class="plan-week-range">${fmt(monday)} – ${fmt(sunday)}</span>
-          <span class="plan-week-challenge">${ch.emoji} ${ch.title}</span>
+          <span class="plan-week-challenge">${weekTag}</span>
         </div>
         ${daysHtml}
       </div>
