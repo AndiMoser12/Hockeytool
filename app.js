@@ -299,11 +299,13 @@ function seededPick(pool, n, rnd) {
   return arr.slice(0, n);
 }
 
+const SKILLS_THEME = { name: "Skills Day", motto: "Stickhandling, Schiessen, Passen – dein 10-Minuten-Training.", emoji: "⚡" };
 const DAY_THEMES = {
+  0: { name: "Ruhetag", motto: "Erholung macht dich stärker – heute ist frei.", emoji: "😴", rest: true },
   1: { name: "Motivation Monday", motto: "Starke Beine beginnen im Kopf – heute mit Mentaltraining.", emoji: "🧠" },
   3: { name: "Muscle Wednesday", motto: "Skills plus Athletik – heute wird geschwitzt.", emoji: "💪" },
-  5: { name: "Boss Friday", motto: "Vier Übungen und die Wochen-Challenge. Zeig, was du drauf hast!", emoji: "😎" },
-  0: { name: "Skills Day", motto: "Stickhandling, Schiessen, Passen – dein 10-Minuten-Training.", emoji: "⚡" }
+  4: { name: "Recovery Thursday", motto: "Lockerer Tag: Beweglichkeit für frische Beine.", emoji: "🧘" },
+  5: { name: "Boss Friday", motto: "Vier Übungen und die Wochen-Challenge. Zeig, was du drauf hast!", emoji: "😎" }
 };
 
 // Skill-Auswahl mit Schwerpunkt Stickhandling (wie bei Heroskills: "vor allem Stickhandling")
@@ -316,18 +318,22 @@ function pickSkills(n, rnd) {
 function sessionForDate(d) {
   const dow = d.getDay();
   const rnd = seededRandom(d.toISOString().slice(0, 10));
-  const theme = DAY_THEMES[dow] || DAY_THEMES[0];
+  const theme = DAY_THEMES[dow] || SKILLS_THEME;
   let ids;
-  if (dow === 1) {
+  if (dow === 0) {
+    ids = []; // Ruhetag
+  } else if (dow === 1) {
     ids = [...pickSkills(3, rnd), ...seededPick(MENTAL.map(e => e.id), 2, rnd)];
   } else if (dow === 3) {
     ids = [...pickSkills(3, rnd), ...seededPick(CATEGORIES.kraft.exercises.map(e => e.id), 2, rnd)];
+  } else if (dow === 4) {
+    ids = seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 3, rnd);
   } else if (dow === 5) {
     ids = pickSkills(4, rnd);
   } else {
     ids = [...pickSkills(4, rnd), ...seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 1, rnd)];
   }
-  return { theme, ids, isBossFriday: dow === 5 };
+  return { theme, ids, isBossFriday: dow === 5, isRest: dow === 0 };
 }
 
 function todaySession() {
@@ -498,6 +504,9 @@ function getStreak() {
       streak++;
       d.setDate(d.getDate() - 1);
     } else if (key === todayKey()) {
+      d.setDate(d.getDate() - 1);
+    } else if (d.getDay() === 0) {
+      // Ruhetag ohne Training bricht den Streak nicht
       d.setDate(d.getDate() - 1);
     } else {
       break;
@@ -734,7 +743,25 @@ function renderCategoryPage(catKey) {
 }
 
 function renderHeutePage() {
-  const { theme, ids, isBossFriday } = todaySession();
+  const { theme, ids, isBossFriday, isRest } = todaySession();
+  if (isRest) {
+    const rnd = seededRandom(todayKey());
+    const stretchIds = seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 2, rnd);
+    const stretched = stretchIds.every(isDoneToday);
+    return `
+      <div class="heute-hero">
+        <div class="heute-greeting">Hey ${PLAYER.name}! 🏒 ${PLAYER.club}</div>
+        <div class="heute-day">${theme.emoji} ${theme.name}</div>
+        <p class="heute-motto">${theme.motto} Dein Streak bleibt heute auch ohne Training erhalten.</p>
+        <div class="heute-done-banner" style="margin-top:14px;">😴 Beine hochlegen, Akku laden – Erholung ist auch Training!</div>
+        ${stretched
+          ? `<p class="heute-motto">✅ Lockeres Dehnen erledigt – perfekter Ruhetag!</p>`
+          : `<button class="btn btn-video" style="width:100%; margin-top:10px; justify-content:center;" onclick='startSession(${JSON.stringify(stretchIds)})'>
+              🧘 Optional: 5 Min lockeres Dehnen (${stretchIds.map(id => ALL_EXERCISES[id].title).join(" + ")})
+            </button>`}
+      </div>
+    `;
+  }
   const doneCount = ids.filter(isDoneToday).length;
   const allDone = doneCount === ids.length;
   const openIds = ids.filter(id => !isDoneToday(id));
@@ -807,6 +834,16 @@ function renderPlanPage() {
       const isToday = key === todayStr;
       const isPast = key < todayStr;
       const wasActive = isPast && (state.days[key] || []).length > 0;
+      if (s.isRest) {
+        daysHtml += `
+          <div class="plan-day plan-rest ${isToday ? "plan-today" : ""} ${isPast ? "plan-past" : ""}">
+            <span class="plan-date">${["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]} ${fmt(d)}</span>
+            <span class="plan-theme">${s.theme.emoji} ${s.theme.name}</span>
+            <span class="plan-meta">${isToday ? "HEUTE" : isPast ? (wasActive ? "✅" : "😴") : "frei"}</span>
+          </div>
+        `;
+        continue;
+      }
       daysHtml += `
         <details class="plan-day ${isToday ? "plan-today" : ""} ${isPast ? "plan-past" : ""}">
           <summary>
