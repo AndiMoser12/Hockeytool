@@ -1,3 +1,6 @@
+// ---------- Spielerin ----------
+const PLAYER = { name: "Jana", club: "EHC Chur" };
+
 // ---------- Übungsdaten ----------
 // level: 1 = Anfänger, 2 = Fortgeschritten, 3 = Profi
 const LEVELS = {
@@ -254,9 +257,9 @@ const STORAGE_KEY = "hockeySkillsTracker";
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [], challenges: s.challenges || [] };
+    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [], challenges: s.challenges || [], rewards: s.rewards || [] };
   } catch {
-    return { days: {}, programs: {}, badges: [], challenges: [] };
+    return { days: {}, programs: {}, badges: [], challenges: [], rewards: [] };
   }
 }
 
@@ -303,8 +306,11 @@ const DAY_THEMES = {
   0: { name: "Skills Day", motto: "Stickhandling, Schiessen, Passen – dein 10-Minuten-Training.", emoji: "⚡" }
 };
 
-function skillPool() {
-  return [...CATEGORIES.stickhandling.exercises, ...CATEGORIES.schiessen.exercises, ...CATEGORIES.passen.exercises].map(e => e.id);
+// Skill-Auswahl mit Schwerpunkt Stickhandling (wie bei Heroskills: "vor allem Stickhandling")
+function pickSkills(n, rnd) {
+  const sh = seededPick(CATEGORIES.stickhandling.exercises.map(e => e.id), 2, rnd);
+  const other = seededPick([...CATEGORIES.schiessen.exercises, ...CATEGORIES.passen.exercises].map(e => e.id), n - 2, rnd);
+  return [...sh, ...other];
 }
 
 function todaySession() {
@@ -314,13 +320,13 @@ function todaySession() {
   const theme = DAY_THEMES[dow] || DAY_THEMES[0];
   let ids;
   if (dow === 1) {
-    ids = [...seededPick(skillPool(), 3, rnd), ...seededPick(MENTAL.map(e => e.id), 2, rnd)];
+    ids = [...pickSkills(3, rnd), ...seededPick(MENTAL.map(e => e.id), 2, rnd)];
   } else if (dow === 3) {
-    ids = [...seededPick(skillPool(), 3, rnd), ...seededPick(CATEGORIES.kraft.exercises.map(e => e.id), 2, rnd)];
+    ids = [...pickSkills(3, rnd), ...seededPick(CATEGORIES.kraft.exercises.map(e => e.id), 2, rnd)];
   } else if (dow === 5) {
-    ids = seededPick(skillPool(), 4, rnd);
+    ids = pickSkills(4, rnd);
   } else {
-    ids = [...seededPick(skillPool(), 4, rnd), ...seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 1, rnd)];
+    ids = [...pickSkills(4, rnd), ...seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 1, rnd)];
   }
   return { theme, ids, isBossFriday: dow === 5 };
 }
@@ -337,6 +343,84 @@ function currentChallenge() {
   const jan1 = new Date(d.getFullYear(), 0, 1);
   const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
   return CHALLENGES[week % CHALLENGES.length];
+}
+
+// ---------- Belohnungen (Eltern setzen Ziele, wie bei Heroskills) ----------
+function activeDaysSince(startKey) {
+  return Object.entries(state.days).filter(([key, list]) => key >= startKey && list.length > 0).length;
+}
+
+function rewardProgress(r) {
+  return r.type === "streak" ? getStreak() : activeDaysSince(r.start);
+}
+
+function addReward() {
+  const title = document.getElementById("rewardTitle").value.trim();
+  const type = document.getElementById("rewardType").value;
+  const target = parseInt(document.getElementById("rewardTarget").value, 10);
+  if (!title || !target || target < 1) {
+    alert("Bitte Belohnung und Ziel (mindestens 1) angeben.");
+    return;
+  }
+  if (!state.rewards) state.rewards = [];
+  state.rewards.push({ id: "rw" + Date.now(), title, type, target, start: todayKey() });
+  saveState(state);
+  render();
+}
+
+function deleteReward(id) {
+  if (!confirm("Diese Belohnung wirklich löschen?")) return;
+  state.rewards = (state.rewards || []).filter(r => r.id !== id);
+  saveState(state);
+  render();
+}
+
+function claimReward(id) {
+  const r = (state.rewards || []).find(r => r.id === id);
+  if (!r) return;
+  state.rewards = state.rewards.filter(x => x.id !== id);
+  saveState(state);
+  render();
+  setTimeout(() => alert("🎉 Belohnung eingelöst: " + r.title + " – viel Spass!"), 50);
+}
+
+function renderRewards() {
+  const rewards = state.rewards || [];
+  return `
+    <div class="section-title" style="font-size:1.1rem; margin-top:24px;">🎁 Belohnungen</div>
+    <div class="section-sub" style="margin-bottom:10px;">Setzt gemeinsam ein Ziel – wer es schafft, spielt die Belohnung frei!</div>
+    <div class="reward-list">
+      ${rewards.length === 0 ? `<div class="reward-empty">Noch keine Belohnung gesetzt. Legt unten die erste an – z.B. "Kino-Abend" für 10 Trainings.</div>` : ""}
+      ${rewards.map(r => {
+        const prog = rewardProgress(r);
+        const pct = Math.min(100, Math.round((prog / r.target) * 100));
+        const unlocked = prog >= r.target;
+        return `
+          <div class="reward-row ${unlocked ? "unlocked" : ""}">
+            <div class="reward-info">
+              <div class="reward-title">${unlocked ? "🎉 " : "🎁 "}${r.title}</div>
+              <div class="reward-goal">${prog} / ${r.target} ${r.type === "streak" ? "Tage am Stück" : "Trainings"}</div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="reward-actions">
+              ${unlocked
+                ? `<button class="btn btn-challenge" onclick="claimReward('${r.id}')">Einlösen!</button>`
+                : `<button class="btn-reset" onclick="deleteReward('${r.id}')">✕</button>`}
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+    <div class="reward-form">
+      <input type="text" id="rewardTitle" placeholder="Belohnung, z.B. Kino-Abend" maxlength="40">
+      <select id="rewardType">
+        <option value="trainings">Trainings</option>
+        <option value="streak">Tage am Stück</option>
+      </select>
+      <input type="number" id="rewardTarget" placeholder="Ziel" min="1" max="99" value="10">
+      <button class="btn btn-done" onclick="addReward()">+ Setzen</button>
+    </div>
+  `;
 }
 
 function challengeDoneThisWeek() {
@@ -652,6 +736,7 @@ function renderHeutePage() {
   const chDone = challengeDoneThisWeek();
   return `
     <div class="heute-hero">
+      <div class="heute-greeting">Hey ${PLAYER.name}! 🏒 ${PLAYER.club}</div>
       <div class="heute-day">${theme.emoji} ${theme.name}</div>
       <p class="heute-motto">${theme.motto} Ca. ${totalMin} Minuten.</p>
       ${allDone ? `<div class="heute-done-banner" style="margin-top:14px;">🎉 Tagestraining geschafft! Bis morgen, Heldin!</div>` : ""}
@@ -822,6 +907,8 @@ function renderDashboard() {
       }).join("")}
     </div>
 
+    ${renderRewards()}
+
     <div class="section-title" style="font-size:1.1rem; margin-top:24px;">🏅 Abzeichen (${(state.badges || []).length} / ${BADGES.length})</div>
     <div class="badge-grid">
       ${BADGES.map(b => {
@@ -844,7 +931,7 @@ function renderDashboard() {
 
 function resetProgress() {
   if (confirm("Wirklich den gesamten Fortschritt löschen?")) {
-    state = { days: {}, programs: {}, badges: [], challenges: [] };
+    state = { days: {}, programs: {}, badges: [], challenges: [], rewards: [] };
     saveState(state);
     render();
   }
