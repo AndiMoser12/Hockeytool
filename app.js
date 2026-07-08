@@ -219,10 +219,113 @@ const PROGRAMS = [
 ];
 
 const ALL_EXERCISES = {};
-Object.entries(CATEGORIES).forEach(([catKey, cat]) => {
-  cat.exercises.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: catKey }; });
-});
-MENTAL.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: "mental" }; });
+
+function rebuildAllExercises() {
+  Object.keys(ALL_EXERCISES).forEach(k => delete ALL_EXERCISES[k]);
+  Object.entries(CATEGORIES).forEach(([catKey, cat]) => {
+    cat.exercises.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: catKey }; });
+  });
+  MENTAL.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: "mental" }; });
+}
+rebuildAllExercises();
+
+// ---------- Eigene Übungen per Excel (Up-/Download) ----------
+const CUSTOM_KEY = "hockeySkillsCustomUebungen";
+
+function sanitizePrograms() {
+  const fallback = Object.keys(ALL_EXERCISES)[0];
+  PROGRAMS.forEach(p => {
+    p.days = p.days.map(day => {
+      const valid = day.filter(id => ALL_EXERCISES[id]);
+      return valid.length > 0 ? valid : [fallback];
+    });
+  });
+}
+
+function applyExerciseRows(rows) {
+  Object.values(CATEGORIES).forEach(c => { c.exercises = []; });
+  MENTAL.length = 0;
+  rows.forEach(r => {
+    const ex = { id: r.id, title: r.title, dose: r.dose, secs: r.secs, level: r.level, desc: r.desc };
+    if (r.cat === "mental") MENTAL.push(ex);
+    else CATEGORIES[r.cat].exercises.push(ex);
+  });
+  rebuildAllExercises();
+  sanitizePrograms();
+}
+
+const customRows = (() => {
+  try { return JSON.parse(localStorage.getItem(CUSTOM_KEY)); } catch { return null; }
+})();
+if (Array.isArray(customRows) && customRows.length > 0) applyExerciseRows(customRows);
+
+function exportExcel() {
+  const rows = [];
+  Object.entries(CATEGORIES).forEach(([k, c]) => {
+    c.exercises.forEach(e => rows.push({ Kategorie: k, ID: e.id, Titel: e.title, Dosierung: e.dose, Sekunden: e.secs, Level: e.level, Beschreibung: e.desc }));
+  });
+  MENTAL.forEach(e => rows.push({ Kategorie: "mental", ID: e.id, Titel: e.title, Dosierung: e.dose, Sekunden: e.secs, Level: e.level, Beschreibung: e.desc }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws["!cols"] = [{ wch: 14 }, { wch: 6 }, { wch: 34 }, { wch: 20 }, { wch: 9 }, { wch: 6 }, { wch: 90 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Uebungen");
+  XLSX.writeFile(wb, "hockey-uebungen.xlsx");
+}
+
+function importExcel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  file.arrayBuffer().then(buf => {
+    const wb = XLSX.read(buf);
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const validCats = [...Object.keys(CATEGORIES), "mental"];
+    const errors = [];
+    const seen = new Set();
+    const rows = [];
+    raw.forEach((r, i) => {
+      const zeile = i + 2; // Kopfzeile ist Zeile 1
+      const cat = String(r.Kategorie || "").trim().toLowerCase();
+      const id = String(r.ID || "").trim();
+      const title = String(r.Titel || "").trim();
+      const dose = String(r.Dosierung || "").trim();
+      const secs = parseInt(r.Sekunden, 10);
+      const level = parseInt(r.Level, 10);
+      const desc = String(r.Beschreibung || "").trim();
+      if (!cat && !id && !title) return; // leere Zeile
+      if (!validCats.includes(cat)) { errors.push(`Zeile ${zeile}: unbekannte Kategorie "${r.Kategorie}" (erlaubt: ${validCats.join(", ")})`); return; }
+      if (!id) { errors.push(`Zeile ${zeile}: ID fehlt`); return; }
+      if (seen.has(id)) { errors.push(`Zeile ${zeile}: ID "${id}" kommt doppelt vor`); return; }
+      if (!title) { errors.push(`Zeile ${zeile}: Titel fehlt`); return; }
+      seen.add(id);
+      rows.push({
+        cat, id, title,
+        dose: dose || "3 Sätze",
+        secs: (secs >= 10 && secs <= 900) ? secs : 60,
+        level: (level >= 1 && level <= 3) ? level : 1,
+        desc
+      });
+    });
+    Object.keys(CATEGORIES).forEach(k => {
+      if (!rows.some(r => r.cat === k)) errors.push(`Kategorie "${k}" hat keine einzige Übung – mindestens eine wird gebraucht.`);
+    });
+    if (!rows.some(r => r.cat === "mental")) errors.push(`Kategorie "mental" hat keine einzige Übung – mindestens eine wird gebraucht.`);
+    input.value = "";
+    if (errors.length > 0) {
+      alert("Excel konnte nicht übernommen werden:\n\n" + errors.slice(0, 10).join("\n") + (errors.length > 10 ? `\n… und ${errors.length - 10} weitere` : ""));
+      return;
+    }
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(rows));
+    applyExerciseRows(rows);
+    render();
+    alert(`✅ ${rows.length} Übungen übernommen! Die App nutzt jetzt deine Excel-Liste.`);
+  }).catch(() => alert("Datei konnte nicht gelesen werden – bitte eine .xlsx-Datei hochladen."));
+}
+
+function resetCustomExercises() {
+  if (!confirm("Eigene Excel-Übungen verwerfen und die Standard-Übungen wiederherstellen?")) return;
+  localStorage.removeItem(CUSTOM_KEY);
+  window.location.reload();
+}
 
 // ---------- Abzeichen ----------
 const BADGES = [
@@ -1047,6 +1150,16 @@ function renderDashboard() {
         `;
       }).join("")}
     </div>
+
+    <div class="section-title" style="font-size:1.1rem; margin-top:24px;">📋 Übungen per Excel anpassen</div>
+    <div class="section-sub" style="margin-bottom:10px;">Liste herunterladen, in Excel anpassen (Zeilen ändern, ergänzen, löschen) und wieder hochladen. Spalten: Kategorie, ID, Titel, Dosierung, Sekunden, Level (1–3), Beschreibung.</div>
+    <div class="excel-row">
+      <button class="btn btn-done" onclick="exportExcel()">⬇️ Übungen als Excel herunterladen</button>
+      <button class="btn btn-done" onclick="document.getElementById('excelUpload').click()">⬆️ Excel hochladen</button>
+      <input type="file" id="excelUpload" accept=".xlsx,.xls" style="display:none" onchange="importExcel(this)">
+      ${localStorage.getItem(CUSTOM_KEY) ? `<button class="btn-reset" onclick="resetCustomExercises()">Eigene Liste verwerfen (Standard wiederherstellen)</button>` : ""}
+    </div>
+    ${localStorage.getItem(CUSTOM_KEY) ? `<div class="excel-note">✏️ Aktiv: deine eigene Excel-Übungsliste (${Object.keys(ALL_EXERCISES).length} Übungen)</div>` : ""}
 
     <div class="reset-row">
       <button class="btn-reset" onclick="resetProgress()">Fortschritt zurücksetzen</button>
