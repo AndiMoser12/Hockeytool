@@ -40,6 +40,18 @@ const CATEGORIES = {
       { id: "sc10", title: "Flach & hart von der Distanz", dose: "3 x 10 Schüsse", secs: 120, level: 2, desc: "Aus grösserer Entfernung flach und hart aufs Tor – Verteidiger-Schüsse müssen durchs Getümmel ans Netz kommen, nicht in Brusthöhe hängen bleiben." }
     ]
   },
+  passen: {
+    label: "Passen",
+    emoji: "🔄",
+    subtitle: "Präzise Pässe und saubere Annahme – der schnellste Weg nach vorne",
+    exercises: [
+      { id: "pa1", title: "Wand-Passen", dose: "3 x 20 Pässe", secs: 90, level: 1, desc: "Pässe gegen eine Wand oder Bande spielen und die Rückgabe sauber annehmen. Schaufel im rechten Winkel zur Passrichtung." },
+      { id: "pa2", title: "Rückhand-Pässe", dose: "3 x 15 Pässe", secs: 90, level: 1, desc: "Pässe mit der Rückhand gegen die Wand – die Rückhand muss genauso präzise werden wie die Vorhand." },
+      { id: "pa3", title: "One-Touch-Pässe", dose: "3 x 15 Pässe", secs: 90, level: 2, desc: "Rückgabe von der Wand direkt wieder spielen, ohne den Puck zu stoppen – Tempo hoch halten." },
+      { id: "pa4", title: "Saucer Pass", dose: "3 x 10 Pässe", secs: 120, level: 3, desc: "Flip-Pass über ein flaches Hindernis (z.B. einen Stock am Boden), der flach landet – die Königsdisziplin." },
+      { id: "pa5", title: "Annahme in der Bewegung", dose: "3 x 10", secs: 90, level: 2, desc: "Seitlich bewegen, Pass von der Wand annehmen und sofort weiterführen – Annahme ohne Tempoverlust." }
+    ]
+  },
   kraft: {
     label: "Kraft",
     emoji: "💪",
@@ -72,6 +84,26 @@ const CATEGORIES = {
     ]
   }
 };
+
+// Mentalübungen – nur im Tagestraining am "Motivation Monday" (nicht als eigener Tab)
+const MENTAL = [
+  { id: "me1", title: "Visualisierung: Dein bestes Spiel", dose: "2 Min", secs: 120, level: 1, desc: "Augen zu: Stell dir vor, wie du an der blauen Linie den Puck eroberst, aufschaust und den perfekten Pass spielst. Je mehr Details (Geräusche, Gefühl), desto besser." },
+  { id: "me2", title: "Power-Sätze", dose: "3 Sätze laut sagen", secs: 60, level: 1, desc: "Sag dir drei starke Sätze laut vor, z.B.: 'Ich bin ruhig am Puck.' – 'Mein Schuss wird jede Woche härter.' – 'Ich gewinne meine Zweikämpfe.'" },
+  { id: "me3", title: "Atem-Fokus (Box Breathing)", dose: "5 Runden", secs: 90, level: 1, desc: "4 Sekunden einatmen, 4 halten, 4 ausatmen, 4 halten. So beruhigst du dich vor einem Spiel oder Penalty." },
+  { id: "me4", title: "Ziel der Woche setzen", dose: "1 Ziel aufschreiben", secs: 60, level: 1, desc: "Schreib ein konkretes Ziel für diese Woche auf, z.B. '50 Slap Shots' oder 'Toe Drag ohne hinzuschauen'. Häng es an den Kühlschrank!" }
+];
+
+// Wochen-Challenges für den Boss Friday
+const CHALLENGES = [
+  { id: "ch1", emoji: "⏱️", title: "Speed-Slalom", desc: "Schaffe 5 Slalom-Durchgänge (6 Hindernisse) in unter 60 Sekunden – ohne Puckverlust!" },
+  { id: "ch2", emoji: "🎯", title: "Scharfschützin", desc: "Triff 10x eine Torecke deiner Wahl aus 15 Schüssen." },
+  { id: "ch3", emoji: "🤹", title: "Jonglier-Queen", desc: "Halte den Ball 10x hintereinander auf der Schaufel, ohne dass er runterfällt." },
+  { id: "ch4", emoji: "💯", title: "Hundert-Schuss-Tag", desc: "Schiesse heute insgesamt 100 Schüsse (Pausen erlaubt). Zähle mit!" },
+  { id: "ch5", emoji: "🧱", title: "Eiserne Mitte", desc: "Halte den Plank 2 Minuten am Stück. Wenn du zitterst, arbeitest du!" },
+  { id: "ch6", emoji: "🛡️", title: "Blue-Line-Wache", desc: "Halte den Puck 60 Sekunden an einer Linie in Bewegung, ohne dass er die Linie überquert – Kopf oben!" },
+  { id: "ch7", emoji: "🔄", title: "Pass-Maschine", desc: "Spiele 50 One-Touch-Pässe an die Wand ohne Fehler. Bei einem Fehler: von vorne!" },
+  { id: "ch8", emoji: "🦵", title: "Beinbrenner", desc: "3 Runden ohne Pause: 15 Kniebeugen + 10 Skater Jumps pro Seite + 30 Sek Wandsitzen." }
+];
 
 // ---------- Trainingsprogramme (inspiriert von strukturierten Programmen wie iTrain Hockey) ----------
 const PROGRAMS = [
@@ -187,6 +219,7 @@ const ALL_EXERCISES = {};
 Object.entries(CATEGORIES).forEach(([catKey, cat]) => {
   cat.exercises.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: catKey }; });
 });
+MENTAL.forEach(e => { ALL_EXERCISES[e.id] = { ...e, category: "mental" }; });
 
 // ---------- Abzeichen ----------
 const BADGES = [
@@ -196,7 +229,9 @@ const BADGES = [
   { id: "streak3", emoji: "🔥", title: "Dranbleiberin", desc: "3 Tage Streak", check: () => getStreak() >= 3 },
   { id: "streak7", emoji: "⚡", title: "Eine Woche stark", desc: "7 Tage Streak", check: () => getStreak() >= 7 },
   { id: "streak14", emoji: "💎", title: "Eisern", desc: "14 Tage Streak", check: () => getStreak() >= 14 },
-  { id: "level5", emoji: "🌟", title: "Aufsteigerin", desc: "Level 5 erreicht", check: () => totalCompletions() * 10 >= 400 },
+  { id: "level5", emoji: "🌟", title: "Aufsteigerin", desc: "Level 5 erreicht", check: () => totalPoints() >= 400 },
+  { id: "boss1", emoji: "😎", title: "Boss Friday", desc: "Erste Wochen-Challenge geschafft", check: () => (state.challenges || []).length >= 1 },
+  { id: "boss5", emoji: "👑", title: "Challenge-Königin", desc: "5 Wochen-Challenges geschafft", check: () => (state.challenges || []).length >= 5 },
   { id: "allround", emoji: "🎯", title: "Allrounderin", desc: "In jeder Kategorie 5+ Übungen", check: () => Object.values(completionsByCategory()).every(c => c >= 5) },
   { id: "firstprog", emoji: "🏆", title: "Durchgezogen", desc: "Erstes Programm abgeschlossen", check: () => PROGRAMS.some(p => programProgress(p).done >= p.days.length) },
   { id: "defender", emoji: "🛡️", title: "Blue Line Bossin", desc: "Verteidigerinnen-Programm abgeschlossen", check: () => { const p = PROGRAMS.find(x => x.id === "blueline"); return programProgress(p).done >= p.days.length; } }
@@ -219,9 +254,9 @@ const STORAGE_KEY = "hockeySkillsTracker";
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [] };
+    return { days: s.days || {}, programs: s.programs || {}, badges: s.badges || [], challenges: s.challenges || [] };
   } catch {
-    return { days: {}, programs: {}, badges: [] };
+    return { days: {}, programs: {}, badges: [], challenges: [] };
   }
 }
 
@@ -234,8 +269,88 @@ function todayKey() {
 }
 
 let state = loadState();
-let activeTab = "dashboard";
+let activeTab = "heute";
 let levelFilter = 0; // 0 = alle
+
+// ---------- Tagestraining (inspiriert vom Heroskills-Wochenrhythmus) ----------
+function seededRandom(seedStr) {
+  let h = 1779033703;
+  for (let i = 0; i < seedStr.length; i++) {
+    h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function () {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+}
+
+function seededPick(pool, n, rnd) {
+  const arr = [...pool];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.slice(0, n);
+}
+
+const DAY_THEMES = {
+  1: { name: "Motivation Monday", motto: "Starke Beine beginnen im Kopf – heute mit Mentaltraining.", emoji: "🧠" },
+  3: { name: "Muscle Wednesday", motto: "Skills plus Athletik – heute wird geschwitzt.", emoji: "💪" },
+  5: { name: "Boss Friday", motto: "Vier Übungen und die Wochen-Challenge. Zeig, was du drauf hast!", emoji: "😎" },
+  0: { name: "Skills Day", motto: "Stickhandling, Schiessen, Passen – dein 10-Minuten-Training.", emoji: "⚡" }
+};
+
+function skillPool() {
+  return [...CATEGORIES.stickhandling.exercises, ...CATEGORIES.schiessen.exercises, ...CATEGORIES.passen.exercises].map(e => e.id);
+}
+
+function todaySession() {
+  const d = new Date();
+  const dow = d.getDay();
+  const rnd = seededRandom(todayKey());
+  const theme = DAY_THEMES[dow] || DAY_THEMES[0];
+  let ids;
+  if (dow === 1) {
+    ids = [...seededPick(skillPool(), 3, rnd), ...seededPick(MENTAL.map(e => e.id), 2, rnd)];
+  } else if (dow === 3) {
+    ids = [...seededPick(skillPool(), 3, rnd), ...seededPick(CATEGORIES.kraft.exercises.map(e => e.id), 2, rnd)];
+  } else if (dow === 5) {
+    ids = seededPick(skillPool(), 4, rnd);
+  } else {
+    ids = [...seededPick(skillPool(), 4, rnd), ...seededPick(CATEGORIES.beweglichkeit.exercises.map(e => e.id), 1, rnd)];
+  }
+  return { theme, ids, isBossFriday: dow === 5 };
+}
+
+function weekKey() {
+  const d = new Date();
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+  return d.getFullYear() + "-W" + week;
+}
+
+function currentChallenge() {
+  const d = new Date();
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+  return CHALLENGES[week % CHALLENGES.length];
+}
+
+function challengeDoneThisWeek() {
+  return (state.challenges || []).includes(weekKey());
+}
+
+function completeChallenge() {
+  if (!challengeDoneThisWeek()) {
+    state.challenges.push(weekKey());
+    saveState(state);
+    checkBadges();
+  }
+  render();
+}
 
 // ---------- Tracking ----------
 function isDoneToday(exId) {
@@ -272,10 +387,14 @@ function completionsByCategory() {
   Object.values(state.days).forEach(list => {
     list.forEach(exId => {
       const ex = ALL_EXERCISES[exId];
-      if (ex) counts[ex.category]++;
+      if (ex && counts[ex.category] !== undefined) counts[ex.category]++;
     });
   });
   return counts;
+}
+
+function totalPoints() {
+  return totalCompletions() * 10 + (state.challenges || []).length * 50;
 }
 
 function getStreak() {
@@ -436,8 +555,8 @@ function renderSession() {
             <button class="btn btn-video" onclick="resetTimer()">↺ Zurücksetzen</button>
           </div>
         </div>
-        <a class="btn btn-video" target="_blank" rel="noopener"
-           href="${youtubeSearchUrl("Eishockey " + ex.title + " Übung")}">▶ Video-Tipps</a>
+        ${ex.category === "mental" ? "" : `<a class="btn btn-video" target="_blank" rel="noopener"
+           href="${youtubeSearchUrl("Eishockey " + ex.title + " Übung")}">▶ Video-Tipps</a>`}
       </div>
       <div class="session-actions">
         <button class="btn btn-next" onclick="nextExercise()">
@@ -459,7 +578,7 @@ function renderSessionComplete(wasProgram) {
         <div class="complete-emoji">🎉🏒</div>
         <h2>Training geschafft!</h2>
         <p>Super gemacht! ${wasProgram ? "Der Programmtag ist abgehakt." : "Alle Übungen erledigt."} Punkte und Streak wurden gutgeschrieben.</p>
-        <button class="btn btn-next" onclick="activeTab='${wasProgram ? "programme" : "dashboard"}'; syncTabs(); render();">Weiter</button>
+        <button class="btn btn-next" onclick="activeTab='${wasProgram ? "programme" : "heute"}'; syncTabs(); render();">Weiter</button>
       </div>
     </div>
   `;
@@ -523,6 +642,52 @@ function renderCategoryPage(catKey) {
   `;
 }
 
+function renderHeutePage() {
+  const { theme, ids, isBossFriday } = todaySession();
+  const doneCount = ids.filter(isDoneToday).length;
+  const allDone = doneCount === ids.length;
+  const openIds = ids.filter(id => !isDoneToday(id));
+  const totalMin = Math.round(ids.reduce((s, id) => s + ALL_EXERCISES[id].secs, 0) / 60) + ids.length;
+  const ch = currentChallenge();
+  const chDone = challengeDoneThisWeek();
+  return `
+    <div class="heute-hero">
+      <div class="heute-day">${theme.emoji} ${theme.name}</div>
+      <p class="heute-motto">${theme.motto} Ca. ${totalMin} Minuten.</p>
+      ${allDone ? `<div class="heute-done-banner" style="margin-top:14px;">🎉 Tagestraining geschafft! Bis morgen, Heldin!</div>` : ""}
+      <div class="heute-list">
+        ${ids.map((id, i) => {
+          const ex = ALL_EXERCISES[id];
+          const done = isDoneToday(id);
+          return `
+            <div class="heute-item ${done ? "done" : ""}">
+              <span class="num">${i + 1}</span>
+              <span class="txt">${ex.title}</span>
+              <span class="exercise-dose">${ex.dose}</span>
+              <span class="check">${done ? "✅" : ""}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      ${allDone ? "" : `
+        <button class="btn btn-next" style="width:100%;" onclick='startSession(${JSON.stringify(openIds)})'>
+          ▶ ${doneCount > 0 ? "Weitermachen" : "Training starten"} (${openIds.length} Übung${openIds.length === 1 ? "" : "en"})
+        </button>
+      `}
+    </div>
+    ${isBossFriday ? `
+      <div class="challenge-card">
+        <span class="challenge-tag">Wochen-Challenge</span>
+        <div class="challenge-title">${ch.emoji} ${ch.title}</div>
+        <div class="challenge-desc">${ch.desc}</div>
+        <button class="btn btn-challenge ${chDone ? "is-done" : ""}" onclick="completeChallenge()" ${chDone ? "disabled" : ""}>
+          ${chDone ? "✓ Challenge geschafft! +50 Punkte" : "Challenge geschafft? Abhaken! (+50 Punkte)"}
+        </button>
+      </div>
+    ` : ""}
+  `;
+}
+
 function renderProgramsPage() {
   return `
     <div class="section-title">📅 Trainingsprogramme</div>
@@ -575,7 +740,7 @@ function resetProgram(progId) {
 
 function renderDashboard() {
   const streak = getStreak();
-  const points = totalCompletions() * 10;
+  const points = totalPoints();
   const level = Math.floor(points / 100) + 1;
   const totalExercisesToday = Object.values(CATEGORIES).reduce((s, c) => s + c.exercises.length, 0);
   const doneToday = (state.days[todayKey()] || []).length;
@@ -679,7 +844,7 @@ function renderDashboard() {
 
 function resetProgress() {
   if (confirm("Wirklich den gesamten Fortschritt löschen?")) {
-    state = { days: {}, programs: {}, badges: [] };
+    state = { days: {}, programs: {}, badges: [], challenges: [] };
     saveState(state);
     render();
   }
@@ -687,8 +852,8 @@ function resetProgress() {
 
 function updateHeaderStats() {
   document.getElementById("streakValue").textContent = getStreak();
-  document.getElementById("pointsValue").textContent = totalCompletions() * 10;
-  document.getElementById("levelValue").textContent = Math.floor((totalCompletions() * 10) / 100) + 1;
+  document.getElementById("pointsValue").textContent = totalPoints();
+  document.getElementById("levelValue").textContent = Math.floor(totalPoints() / 100) + 1;
 }
 
 function syncTabs() {
@@ -700,7 +865,8 @@ function syncTabs() {
 function render() {
   if (session) { renderSession(); return; }
   const app = document.getElementById("app");
-  if (activeTab === "dashboard") app.innerHTML = renderDashboard();
+  if (activeTab === "heute") app.innerHTML = renderHeutePage();
+  else if (activeTab === "dashboard") app.innerHTML = renderDashboard();
   else if (activeTab === "programme") app.innerHTML = renderProgramsPage();
   else app.innerHTML = renderCategoryPage(activeTab);
   updateHeaderStats();

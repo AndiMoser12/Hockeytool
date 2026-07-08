@@ -4,32 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hockey Skills Trainer</title>
-<meta name="theme-color" content="#0b2545">
+<meta name="theme-color" content="#0d0f1a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="app-header">
   <div class="header-inner">
-    <div class="logo">🏒 <span>Hockey Skills Trainer</span></div>
+    <div class="logo">⚡ <span>Hockey Skills</span></div>
     <div class="header-stats">
-      <div class="stat-pill">🔥 <span id="streakValue">0</span> Tage Streak</div>
-      <div class="stat-pill">⭐ <span id="pointsValue">0</span> Punkte</div>
-      <div class="stat-pill">🏆 Level <span id="levelValue">1</span></div>
+      <div class="stat-pill">🔥 <span id="streakValue">0</span> Tage</div>
+      <div class="stat-pill">⭐ <span id="pointsValue">0</span></div>
+      <div class="stat-pill">🏆 Lv. <span id="levelValue">1</span></div>
     </div>
   </div>
 </header>
 
 <nav class="tabs" id="tabs">
-  <button class="tab-btn active" data-tab="dashboard">📊 Übersicht</button>
+  <button class="tab-btn active" data-tab="heute">⚡ Heute</button>
+  <button class="tab-btn" data-tab="dashboard">📊 Übersicht</button>
   <button class="tab-btn" data-tab="programme">📅 Programme</button>
   <button class="tab-btn" data-tab="stickhandling">🥅 Stickhandling</button>
   <button class="tab-btn" data-tab="schiessen">🎯 Schiessen</button>
+  <button class="tab-btn" data-tab="passen">🔄 Passen</button>
   <button class="tab-btn" data-tab="kraft">💪 Kraft</button>
   <button class="tab-btn" data-tab="beweglichkeit">🤸 Beweglichkeit</button>
 </nav>
@@ -37,7 +42,7 @@
 <main id="app"></main>
 
 <footer class="app-footer">
-  Viel Spass beim Training! Jeden Tag ein bisschen besser werden. 🏒✨
+  Skill um Skill besser. 10 Minuten am Tag. ⚡🏒
 </footer>
 
 <script src="app.js"></script>
