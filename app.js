@@ -313,10 +313,9 @@ function pickSkills(n, rnd) {
   return [...sh, ...other];
 }
 
-function todaySession() {
-  const d = new Date();
+function sessionForDate(d) {
   const dow = d.getDay();
-  const rnd = seededRandom(todayKey());
+  const rnd = seededRandom(d.toISOString().slice(0, 10));
   const theme = DAY_THEMES[dow] || DAY_THEMES[0];
   let ids;
   if (dow === 1) {
@@ -331,18 +330,26 @@ function todaySession() {
   return { theme, ids, isBossFriday: dow === 5 };
 }
 
+function todaySession() {
+  return sessionForDate(new Date());
+}
+
+function weekNumberFor(d) {
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+}
+
 function weekKey() {
   const d = new Date();
-  const jan1 = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
-  return d.getFullYear() + "-W" + week;
+  return d.getFullYear() + "-W" + weekNumberFor(d);
+}
+
+function challengeForDate(d) {
+  return CHALLENGES[weekNumberFor(d) % CHALLENGES.length];
 }
 
 function currentChallenge() {
-  const d = new Date();
-  const jan1 = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
-  return CHALLENGES[week % CHALLENGES.length];
+  return challengeForDate(new Date());
 }
 
 // ---------- Belohnungen (Eltern setzen Ziele, wie bei Heroskills) ----------
@@ -773,6 +780,87 @@ function renderHeutePage() {
   `;
 }
 
+function renderPlanPage() {
+  const today = new Date();
+  const todayStr = todayKey();
+  // Montag der aktuellen Woche als Startpunkt
+  const start = new Date(today);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+
+  let weeksHtml = "";
+  for (let w = 0; w < 8; w++) {
+    const friday = new Date(start);
+    friday.setDate(start.getDate() + w * 7 + 4);
+    const ch = challengeForDate(friday);
+    const monday = new Date(start);
+    monday.setDate(start.getDate() + w * 7);
+    const sunday = new Date(start);
+    sunday.setDate(start.getDate() + w * 7 + 6);
+    const fmt = d => d.getDate() + "." + (d.getMonth() + 1) + ".";
+
+    let daysHtml = "";
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + w * 7 + i);
+      const key = d.toISOString().slice(0, 10);
+      const s = sessionForDate(d);
+      const isToday = key === todayStr;
+      const isPast = key < todayStr;
+      const wasActive = isPast && (state.days[key] || []).length > 0;
+      daysHtml += `
+        <details class="plan-day ${isToday ? "plan-today" : ""} ${isPast ? "plan-past" : ""}">
+          <summary>
+            <span class="plan-date">${["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]} ${fmt(d)}</span>
+            <span class="plan-theme">${s.theme.emoji} ${s.theme.name}</span>
+            <span class="plan-meta">${isToday ? "HEUTE" : isPast ? (wasActive ? "✅" : "–") : s.ids.length + " Übungen"}</span>
+          </summary>
+          <ul class="plan-exlist">
+            ${s.ids.map(id => { const ex = ALL_EXERCISES[id]; return `<li>${ex.title} <span class="exercise-dose">${ex.dose}</span></li>`; }).join("")}
+            ${s.isBossFriday ? `<li class="plan-challenge-li">${ch.emoji} Wochen-Challenge: <strong>${ch.title}</strong> – ${ch.desc}</li>` : ""}
+          </ul>
+        </details>
+      `;
+    }
+
+    weeksHtml += `
+      <div class="plan-week">
+        <div class="plan-week-head">
+          <span class="plan-week-title">Woche ${w + 1}</span>
+          <span class="plan-week-range">${fmt(monday)} – ${fmt(sunday)}</span>
+          <span class="plan-week-challenge">${ch.emoji} ${ch.title}</span>
+        </div>
+        ${daysHtml}
+      </div>
+    `;
+  }
+
+  const progHtml = PROGRAMS.map(p => {
+    const { done, total } = programProgress(p);
+    const remaining = total - done;
+    if (remaining <= 0) {
+      return `<div class="plan-prog"><span>${p.emoji} ${p.title}</span><span class="plan-prog-info">🏆 abgeschlossen</span></div>`;
+    }
+    const end = new Date(today);
+    end.setDate(end.getDate() + remaining - 1);
+    const fmt = d => d.getDate() + "." + (d.getMonth() + 1) + ".";
+    return `
+      <div class="plan-prog">
+        <span>${p.emoji} ${p.title}</span>
+        <span class="plan-prog-info">${done > 0 ? "läuft, " : ""}noch ${remaining} Tag${remaining === 1 ? "" : "e"} · bei 1 Tag/Tag fertig am ${fmt(end)}</span>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="section-title">📆 Dein 8-Wochen-Plan</div>
+    <div class="section-sub">Jeden Tag antippen, um die Übungen zu sehen. Die Trainings stehen schon fest – so weisst du immer, was kommt.</div>
+    <div class="section-title" style="font-size:1.05rem;">Programme</div>
+    <div class="plan-prog-list">${progHtml}</div>
+    <div class="section-title" style="font-size:1.05rem; margin-top:20px;">Tagestrainings</div>
+    ${weeksHtml}
+  `;
+}
+
 function renderProgramsPage() {
   return `
     <div class="section-title">📅 Trainingsprogramme</div>
@@ -955,6 +1043,7 @@ function render() {
   if (activeTab === "heute") app.innerHTML = renderHeutePage();
   else if (activeTab === "dashboard") app.innerHTML = renderDashboard();
   else if (activeTab === "programme") app.innerHTML = renderProgramsPage();
+  else if (activeTab === "plan") app.innerHTML = renderPlanPage();
   else app.innerHTML = renderCategoryPage(activeTab);
   updateHeaderStats();
 }
