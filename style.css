@@ -180,13 +180,48 @@ main {
 }
 
 .heute-item {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.heute-item summary {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255,255,255,0.05);
-  border-radius: 12px;
   padding: 10px 14px;
-  font-size: 0.92rem;
+  cursor: pointer;
+  list-style: none;
+}
+.heute-item summary::-webkit-details-marker { display: none; }
+
+.heute-detail {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 14px 14px;
+}
+
+.heute-detail .picto {
+  flex: 0 0 auto;
+  width: 116px;
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.heute-detail .picto svg { width: 100%; height: auto; display: block; }
+
+.heute-detail p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .heute-detail { flex-direction: column; align-items: stretch; }
+  .heute-detail .picto { width: 100%; max-width: 220px; margin: 0 auto; }
 }
 
 .heute-item .num {
@@ -517,6 +552,16 @@ main {
 
 .session-card h2 { margin: 4px 0 0; font-size: 1.5rem; }
 .session-card p { color: var(--muted); line-height: 1.5; margin: 0; }
+
+.session-picto {
+  width: 200px;
+  max-width: 70%;
+  background: rgba(0,0,0,0.25);
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.session-picto svg { width: 100%; height: auto; display: block; }
 
 .timer-box {
   background: rgba(255,255,255,0.05);

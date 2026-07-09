@@ -1,9 +1,10 @@
-const CACHE_NAME = "hockey-skills-v4";
+const CACHE_NAME = "hockey-skills-v5";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./pictos.js",
   "./xlsx.full.min.js",
   "./manifest.json",
   "./icon-192.png",

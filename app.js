@@ -692,6 +692,7 @@ function renderSession() {
         <span class="level-badge ${lvl.cls}">${lvl.label}</span>
         <h2>${ex.title}</h2>
         <div class="exercise-dose">${ex.dose}</div>
+        <div class="session-picto">${pictoFor(ex.id)}</div>
         <p>${ex.desc}</p>
         <div class="timer-box">
           <div class="timer-display" id="timerDisplay"></div>
@@ -794,12 +795,18 @@ function renderHeutePage() {
           const ex = ALL_EXERCISES[id];
           const done = isDoneToday(id);
           return `
-            <div class="heute-item ${done ? "done" : ""}">
-              <span class="num">${i + 1}</span>
-              <span class="txt">${ex.title}</span>
-              <span class="exercise-dose">${ex.dose}</span>
-              <span class="check">${done ? "✅" : ""}</span>
-            </div>
+            <details class="heute-item ${done ? "done" : ""}">
+              <summary>
+                <span class="num">${i + 1}</span>
+                <span class="txt">${ex.title}</span>
+                <span class="exercise-dose">${ex.dose}</span>
+                <span class="check">${done ? "✅" : "👁️"}</span>
+              </summary>
+              <div class="heute-detail">
+                <div class="picto">${pictoFor(id)}</div>
+                <p>${ex.desc}</p>
+              </div>
+            </details>
           `;
         }).join("")}
       </div>
