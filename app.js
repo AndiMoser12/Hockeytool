@@ -108,115 +108,6 @@ const CHALLENGES = [
   { id: "ch8", emoji: "🦵", title: "Beinbrenner", desc: "3 Runden ohne Pause: 15 Kniebeugen + 10 Skater Jumps pro Seite + 30 Sek Wandsitzen." }
 ];
 
-// ---------- Trainingsprogramme (inspiriert von strukturierten Programmen wie iTrain Hockey) ----------
-const PROGRAMS = [
-  {
-    id: "blueline",
-    title: "Blue Line Defenderin",
-    emoji: "🛡️",
-    goal: "Dein Programm: harter Schuss von der blauen Linie, seitliche Schnelligkeit und Stabilität – für Verteidigerinnen (13–15)",
-    weeks: 3,
-    days: [
-      ["sc10", "kr9", "bw1"],
-      ["sh9", "kr1", "bw3"],
-      ["sc1", "kr5", "bw7"],
-      ["sh6", "kr4", "bw2"],
-      ["sc10", "sc4", "kr9"],
-      ["kr2", "kr6", "bw4"],
-      ["bw4", "bw6"],
-      ["sc9", "kr1", "bw3"],
-      ["sh9", "sh3", "kr9"],
-      ["sc9", "sc10", "kr4"],
-      ["kr5", "kr7", "bw7"],
-      ["sc4", "sh6", "bw1"],
-      ["sc9", "kr8", "kr9"],
-      ["bw4", "bw6"],
-      ["sc9", "sc10", "kr5"],
-      ["sh9", "sh8", "kr9"],
-      ["sc9", "sc3", "kr7"],
-      ["kr8", "kr5", "bw7"],
-      ["sc10", "sc4", "sh9"],
-      ["sc9", "sc10", "sc3"],
-      ["bw4", "bw6", "bw8"]
-    ]
-  },
-  {
-    id: "softhands",
-    title: "Soft Hands Bootcamp",
-    emoji: "🥅",
-    goal: "Weichere Hände und schnelleres Stickhandling in 2 Wochen",
-    weeks: 2,
-    days: [
-      ["sh1", "sh2", "bw5"],
-      ["sh4", "sh2", "bw3"],
-      ["sh1", "sh6", "bw5"],
-      ["sh2", "sh5", "bw3"],
-      ["sh4", "sh6", "bw5"],
-      ["sh1", "sh2", "sh4"],
-      ["bw4", "bw6"],
-      ["sh3", "sh2", "bw5"],
-      ["sh5", "sh6", "bw3"],
-      ["sh3", "sh4", "bw5"],
-      ["sh5", "sh1", "bw3"],
-      ["sh3", "sh6", "bw5"],
-      ["sh3", "sh5", "sh6"],
-      ["bw4", "bw6"]
-    ]
-  },
-  {
-    id: "schusskraft",
-    title: "Schusskraft-Programm",
-    emoji: "🎯",
-    goal: "Härterer und präziserer Schuss in 3 Wochen",
-    weeks: 3,
-    days: [
-      ["sc1", "kr1", "bw3"],
-      ["sc4", "kr4", "bw5"],
-      ["sc1", "kr3", "bw3"],
-      ["sc4", "kr1", "bw4"],
-      ["sc1", "sc4", "kr4"],
-      ["kr2", "kr6", "bw4"],
-      ["bw4", "bw6"],
-      ["sc2", "kr1", "bw3"],
-      ["sc5", "kr5", "bw5"],
-      ["sc2", "kr3", "bw3"],
-      ["sc5", "sc4", "kr4"],
-      ["sc2", "sc6", "kr5"],
-      ["kr2", "kr6", "bw4"],
-      ["bw4", "bw6"],
-      ["sc3", "sc2", "kr5"],
-      ["sc6", "sc5", "kr1"],
-      ["sc3", "sc4", "kr3"],
-      ["sc6", "sc2", "kr5"],
-      ["sc3", "sc5", "sc4"],
-      ["sc6", "sc3", "sc2"],
-      ["bw4", "bw6"]
-    ]
-  },
-  {
-    id: "athletik",
-    title: "Off-Ice Athletik",
-    emoji: "💪",
-    goal: "Mehr Kraft, Explosivität und Beweglichkeit in 2 Wochen",
-    weeks: 2,
-    days: [
-      ["kr1", "kr3", "bw1"],
-      ["kr2", "kr4", "bw2"],
-      ["kr5", "kr6", "bw7"],
-      ["kr1", "kr4", "bw1"],
-      ["kr2", "kr5", "bw2"],
-      ["kr3", "kr6", "bw7"],
-      ["bw4", "bw6", "bw1"],
-      ["kr5", "kr1", "bw7"],
-      ["kr8", "kr4", "bw1"],
-      ["kr7", "kr2", "bw2"],
-      ["kr8", "kr5", "bw7"],
-      ["kr7", "kr3", "bw1"],
-      ["kr8", "kr7", "kr5"],
-      ["bw4", "bw6", "bw8"]
-    ]
-  }
-];
 
 // ---------- Sommertrainingsplan U14 (aus dem Word-Dokument) ----------
 // 8 Wochen, 4 Trainingstage (Mo/Di/Do/Sa) + 3 Ruhetage (Mi/Fr/So), 4 Phasen mit Progression
@@ -299,16 +190,6 @@ rebuildAllExercises();
 // ---------- Eigene Übungen per Excel (Up-/Download) ----------
 const CUSTOM_KEY = "hockeySkillsCustomUebungen";
 
-function sanitizePrograms() {
-  const fallback = Object.keys(ALL_EXERCISES)[0];
-  PROGRAMS.forEach(p => {
-    p.days = p.days.map(day => {
-      const valid = day.filter(id => ALL_EXERCISES[id]);
-      return valid.length > 0 ? valid : [fallback];
-    });
-  });
-}
-
 function applyExerciseRows(rows) {
   Object.values(CATEGORIES).forEach(c => { c.exercises = []; });
   MENTAL.length = 0;
@@ -318,7 +199,6 @@ function applyExerciseRows(rows) {
     else CATEGORIES[r.cat].exercises.push(ex);
   });
   rebuildAllExercises();
-  sanitizePrograms();
 }
 
 const customRows = (() => {
@@ -405,9 +285,7 @@ const BADGES = [
   { id: "level5", emoji: "🌟", title: "Aufsteigerin", desc: "Level 5 erreicht", check: () => totalPoints() >= 400 },
   { id: "boss1", emoji: "😎", title: "Boss Friday", desc: "Erste Wochen-Challenge geschafft", check: () => (state.challenges || []).length >= 1 },
   { id: "boss5", emoji: "👑", title: "Challenge-Königin", desc: "5 Wochen-Challenges geschafft", check: () => (state.challenges || []).length >= 5 },
-  { id: "allround", emoji: "🎯", title: "Allrounderin", desc: "In jeder Kategorie 5+ Übungen", check: () => Object.values(completionsByCategory()).every(c => c >= 5) },
-  { id: "firstprog", emoji: "🏆", title: "Durchgezogen", desc: "Erstes Programm abgeschlossen", check: () => PROGRAMS.some(p => programProgress(p).done >= p.days.length) },
-  { id: "defender", emoji: "🛡️", title: "Blue Line Bossin", desc: "Verteidigerinnen-Programm abgeschlossen", check: () => { const p = PROGRAMS.find(x => x.id === "blueline"); return programProgress(p).done >= p.days.length; } }
+  { id: "allround", emoji: "🎯", title: "Allrounderin", desc: "In jeder Kategorie 5+ Übungen", check: () => Object.values(completionsByCategory()).every(c => c >= 5) }
 ];
 
 function checkBadges() {
@@ -443,7 +321,6 @@ function todayKey() {
 
 let state = loadState();
 let activeTab = "heute";
-let levelFilter = 0; // 0 = alle
 
 // ---------- Tagestraining (inspiriert vom Heroskills-Wochenrhythmus) ----------
 function seededRandom(seedStr) {
@@ -719,49 +596,19 @@ function youtubeSearchUrl(query) {
   return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
 }
 
-// ---------- Programme ----------
-function programProgress(prog) {
-  const done = (state.programs[prog.id] && state.programs[prog.id].completedDays) || [];
-  return { done: done.length, total: prog.days.length };
-}
-
-function currentProgramDay(prog) {
-  const done = (state.programs[prog.id] && state.programs[prog.id].completedDays) || [];
-  for (let i = 0; i < prog.days.length; i++) {
-    if (!done.includes(i)) return i;
-  }
-  return -1; // fertig
-}
-
-function completeProgramDay(progId, dayIdx) {
-  if (!state.programs[progId]) state.programs[progId] = { completedDays: [] };
-  if (!state.programs[progId].completedDays.includes(dayIdx)) {
-    state.programs[progId].completedDays.push(dayIdx);
-  }
-  saveState(state);
-  checkBadges();
-}
-
 // ---------- Geführtes Training (Session-Player) ----------
-let session = null; // { exercises: [ids], step, progId, dayIdx, timerLeft, timerRunning, timerHandle }
+let session = null; // { exercises: [ids], step, timerLeft, timerRunning, timerHandle }
 
-function startSession(exIds, progId, dayIdx) {
+function startSession(exIds) {
   stopTimer();
   session = {
     exercises: exIds,
     step: 0,
-    progId: progId != null ? progId : null,
-    dayIdx: dayIdx != null ? dayIdx : null,
     timerLeft: ALL_EXERCISES[exIds[0]].secs,
     timerRunning: false,
     timerHandle: null
   };
   renderSession();
-}
-
-function startDay(progId, dayIdx) {
-  const prog = PROGRAMS.find(p => p.id === progId);
-  startSession(prog.days[dayIdx], progId, dayIdx);
 }
 
 function stopTimer() {
@@ -819,11 +666,9 @@ function nextExercise() {
     renderSession();
   } else {
     // Session fertig
-    if (session.progId != null) completeProgramDay(session.progId, session.dayIdx);
-    const wasProgram = session.progId != null;
     stopTimer();
     session = null;
-    renderSessionComplete(wasProgram);
+    renderSessionComplete();
   }
 }
 
@@ -870,15 +715,15 @@ function renderSession() {
   updateHeaderStats();
 }
 
-function renderSessionComplete(wasProgram) {
+function renderSessionComplete() {
   const app = document.getElementById("app");
   app.innerHTML = `
     <div class="session-player">
       <div class="session-card session-complete">
         <div class="complete-emoji">🎉🏒</div>
         <h2>Training geschafft!</h2>
-        <p>Super gemacht! ${wasProgram ? "Der Programmtag ist abgehakt." : "Alle Übungen erledigt."} Punkte und Streak wurden gutgeschrieben.</p>
-        <button class="btn btn-next" onclick="activeTab='${wasProgram ? "programme" : "heute"}'; syncTabs(); render();">Weiter</button>
+        <p>Super gemacht! Alle Übungen erledigt. Punkte und Streak wurden gutgeschrieben.</p>
+        <button class="btn btn-next" onclick="activeTab='heute'; syncTabs(); render();">Weiter</button>
       </div>
     </div>
   `;
@@ -889,57 +734,6 @@ function renderSessionComplete(wasProgram) {
 function levelBadge(level) {
   const lvl = LEVELS[level];
   return `<span class="level-badge ${lvl.cls}">${lvl.label}</span>`;
-}
-
-function renderExerciseCard(exercise) {
-  const done = isDoneToday(exercise.id);
-  return `
-    <div class="exercise-card ${done ? "done" : ""}">
-      <div class="exercise-title">
-        <span>${exercise.title}</span>
-        <span class="exercise-dose">${exercise.dose}</span>
-      </div>
-      <div>${levelBadge(exercise.level)}</div>
-      <div class="exercise-desc">${exercise.desc}</div>
-      <div class="card-actions">
-        <a class="btn btn-video" target="_blank" rel="noopener"
-           href="${youtubeSearchUrl("Eishockey " + exercise.title + " Übung")}">
-          ▶ Video-Tipps
-        </a>
-        <button class="btn btn-done ${done ? "is-done" : ""}" onclick="toggleExercise('${exercise.id}')">
-          ${done ? "✓ Erledigt" : "Als erledigt markieren"}
-        </button>
-      </div>
-    </div>
-  `;
-}
-
-function setLevelFilter(lvl) {
-  levelFilter = lvl;
-  render();
-}
-
-function renderCategoryPage(catKey) {
-  const cat = CATEGORIES[catKey];
-  const exercises = cat.exercises.filter(e => levelFilter === 0 || e.level === levelFilter);
-  return `
-    <div class="section-title">${cat.emoji} ${cat.label}</div>
-    <div class="section-sub">${cat.subtitle}</div>
-    <div class="level-filter">
-      <button class="filter-btn ${levelFilter === 0 ? "active" : ""}" onclick="setLevelFilter(0)">Alle</button>
-      <button class="filter-btn ${levelFilter === 1 ? "active" : ""}" onclick="setLevelFilter(1)">🟢 Anfänger</button>
-      <button class="filter-btn ${levelFilter === 2 ? "active" : ""}" onclick="setLevelFilter(2)">🟡 Fortgeschritten</button>
-      <button class="filter-btn ${levelFilter === 3 ? "active" : ""}" onclick="setLevelFilter(3)">🔴 Profi</button>
-    </div>
-    <div class="quick-session-row">
-      <button class="btn btn-next" onclick='startSession(${JSON.stringify(exercises.map(e => e.id))})'>
-        ▶ Alle ${exercises.length} Übungen als geführtes Training starten
-      </button>
-    </div>
-    <div class="exercise-grid">
-      ${exercises.map(renderExerciseCard).join("")}
-    </div>
-  `;
 }
 
 function toggleSommer() {
@@ -1097,89 +891,19 @@ function renderPlanPage() {
     `;
   }
 
-  const progHtml = PROGRAMS.map(p => {
-    const { done, total } = programProgress(p);
-    const remaining = total - done;
-    if (remaining <= 0) {
-      return `<div class="plan-prog"><span>${p.emoji} ${p.title}</span><span class="plan-prog-info">🏆 abgeschlossen</span></div>`;
-    }
-    const end = new Date(today);
-    end.setDate(end.getDate() + remaining - 1);
-    const fmt = d => d.getDate() + "." + (d.getMonth() + 1) + ".";
-    return `
-      <div class="plan-prog">
-        <span>${p.emoji} ${p.title}</span>
-        <span class="plan-prog-info">${done > 0 ? "läuft, " : ""}noch ${remaining} Tag${remaining === 1 ? "" : "e"} · bei 1 Tag/Tag fertig am ${fmt(end)}</span>
-      </div>
-    `;
-  }).join("");
-
   return `
     <div class="section-title">📆 Dein 8-Wochen-Plan</div>
     <div class="section-sub">Jeden Tag antippen, um die Übungen zu sehen. Die Trainings stehen schon fest – so weisst du immer, was kommt.</div>
-    <div class="section-title" style="font-size:1.05rem;">Programme</div>
-    <div class="plan-prog-list">${progHtml}</div>
-    <div class="section-title" style="font-size:1.05rem; margin-top:20px;">Tagestrainings</div>
     ${weeksHtml}
   `;
-}
-
-function renderProgramsPage() {
-  return `
-    <div class="section-title">📅 Trainingsprogramme</div>
-    <div class="section-sub">Strukturierte Programme mit klarem Ziel – Tag für Tag durchziehen wie die Profis!</div>
-    <div class="program-list">
-      ${PROGRAMS.map(prog => {
-        const { done, total } = programProgress(prog);
-        const curDay = currentProgramDay(prog);
-        const pct = Math.round((done / total) * 100);
-        const finished = curDay === -1;
-        const dayExercises = finished ? [] : prog.days[curDay].map(id => ALL_EXERCISES[id]);
-        return `
-          <div class="program-card">
-            <div class="program-head">
-              <div>
-                <div class="program-title">${prog.emoji} ${prog.title}</div>
-                <div class="program-goal">${prog.goal}</div>
-              </div>
-              <div class="program-week">${prog.weeks} Wochen</div>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-            <div class="program-status">
-              ${finished
-                ? `🏆 Programm abgeschlossen! Stark!`
-                : `Tag ${curDay + 1} von ${total} · ${pct}% geschafft`}
-            </div>
-            ${finished ? "" : `
-              <div class="day-preview">
-                Heute: ${dayExercises.map(e => e.title).join(" · ")}
-              </div>
-              <button class="btn btn-next" onclick="startDay('${prog.id}', ${curDay})">
-                ▶ Tag ${curDay + 1} starten
-              </button>
-            `}
-            ${done > 0 ? `<button class="btn-reset prog-reset" onclick="resetProgram('${prog.id}')">Programm zurücksetzen</button>` : ""}
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-function resetProgram(progId) {
-  if (confirm("Dieses Programm wirklich von vorne beginnen?")) {
-    delete state.programs[progId];
-    saveState(state);
-    render();
-  }
 }
 
 function renderDashboard() {
   const streak = getStreak();
   const points = totalPoints();
   const level = Math.floor(points / 100) + 1;
-  const totalExercisesToday = Object.values(CATEGORIES).reduce((s, c) => s + c.exercises.length, 0);
-  const doneToday = (state.days[todayKey()] || []).length;
+  const heuteSession = todaySession();
+  const doneToday = heuteSession.ids.filter(isDoneToday).length;
   const catCounts = completionsByCategory();
 
   const days = [];
@@ -1195,17 +919,14 @@ function renderDashboard() {
     });
   }
 
-  const activePrograms = PROGRAMS.map(p => ({ p, prog: programProgress(p), cur: currentProgramDay(p) }))
-    .filter(x => x.prog.done > 0 && x.cur !== -1);
-
   return `
     <div class="section-title">📊 Deine Übersicht</div>
     <div class="section-sub">So läuft dein Training gerade</div>
 
     <div class="dash-grid">
       <div class="dash-card">
-        <div class="big">${doneToday} / ${totalExercisesToday}</div>
-        <div class="label">Übungen heute</div>
+        <div class="big">${heuteSession.isRest ? "😴" : doneToday + " / " + heuteSession.ids.length}</div>
+        <div class="label">${heuteSession.isRest ? "Ruhetag" : "Übungen heute"}</div>
       </div>
       <div class="dash-card">
         <div class="big">🔥 ${streak}</div>
@@ -1220,19 +941,6 @@ function renderDashboard() {
         <div class="label">Level</div>
       </div>
     </div>
-
-    ${activePrograms.length > 0 ? `
-      <div class="section-title" style="font-size:1.1rem;">Laufende Programme</div>
-      <div class="category-progress" style="margin-bottom:20px;">
-        ${activePrograms.map(({ p, prog, cur }) => `
-          <div class="cat-row">
-            <div class="cat-name">${p.emoji} ${p.title}</div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${Math.round((prog.done / prog.total) * 100)}%"></div></div>
-            <button class="btn btn-done" style="padding:6px 10px;" onclick="startDay('${p.id}', ${cur})">Tag ${cur + 1} ▶</button>
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
 
     <div class="section-title" style="font-size:1.1rem;">Letzte 7 Tage</div>
     <div class="calendar-strip">
@@ -1292,7 +1000,7 @@ function renderDashboard() {
 
 function resetProgress() {
   if (confirm("Wirklich den gesamten Fortschritt löschen?")) {
-    state = { days: {}, programs: {}, badges: [], challenges: [], rewards: [] };
+    state = { days: {}, programs: {}, badges: [], challenges: [], rewards: [], sommerAktiv: true };
     saveState(state);
     render();
   }
@@ -1313,11 +1021,9 @@ function syncTabs() {
 function render() {
   if (session) { renderSession(); return; }
   const app = document.getElementById("app");
-  if (activeTab === "heute") app.innerHTML = renderHeutePage();
-  else if (activeTab === "dashboard") app.innerHTML = renderDashboard();
-  else if (activeTab === "programme") app.innerHTML = renderProgramsPage();
+  if (activeTab === "dashboard") app.innerHTML = renderDashboard();
   else if (activeTab === "plan") app.innerHTML = renderPlanPage();
-  else app.innerHTML = renderCategoryPage(activeTab);
+  else app.innerHTML = renderHeutePage();
   updateHeaderStats();
 }
 
@@ -1328,7 +1034,6 @@ document.getElementById("tabs").addEventListener("click", (e) => {
   stopTimer();
   session = null;
   activeTab = btn.dataset.tab;
-  levelFilter = 0;
   syncTabs();
   render();
 });
